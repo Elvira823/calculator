@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>板材切割用料换算器 | 产品 ↔ 材料 双向计算</title>
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+        background: #f0f4f8;
+        margin: 0;
+        padding: 24px 20px;
+    }
+
+    .container {
+        max-width: 1220px;
+        margin: 0 auto;
+    }
+
+    .calculator-card {
+        background: white;
+        border-radius: 32px;
+        box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #1a3c34 0%, #2a6b52 100%);
+        color: white;
+        padding: 26px 32px;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.7rem;
+        letter-spacing: -0.3px;
+    }
+
+    /* ---------- 模式切换 ---------- */
+    .tabs {
+        display: flex;
+        gap: 10px;
+        padding: 20px 32px 0 32px;
+    }
+
+    .tab {
+        flex: 1;
+        padding: 13px 10px;
+        border: 2px solid #d8e6e0;
+        background: #f7faf9;
+        border-radius: 18px;
+        cursor: pointer;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #4a6b5f;
+        transition: 0.2s;
+        text-align: center;
+    }
+
+    .tab:hover {
+        background: #edf4f1;
+    }
+
+    .tab.active {
+        background: #2a6b52;
+        border-color: #2a6b52;
+        color: white;
+        box-shadow: 0 6px 14px -6px rgba(42, 107, 82, 0.7);
+    }
+
+    /* ---------- 主体 ---------- */
+    .content {
+        padding: 22px 32px 32px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+    }
+
+    .input-section {
+        flex: 1.15;
+        min-width: 300px;
+    }
+
+    .output-section {
+        flex: 1;
+        min-width: 300px;
+        background: #fefbf6;
+        border-radius: 28px;
+        padding: 20px 24px;
+        box-shadow: inset 0 1px 3px #0001, 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel {
+        background: #f9fafc;
+        border-radius: 24px;
+        padding: 16px 20px;
+        margin-bottom: 18px;
+    }
+
+    .panel:last-child {
+        margin-bottom: 0;
+    }
+
+    .sub-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f4e3f;
+        border-left: 4px solid #2a6b52;
+        padding-left: 12px;
+        margin: 0 0 14px 0;
+    }
+
+    /* ---------- 尺寸输入行 ---------- */
+    .dim-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 11px;
+    }
+
+    .dim-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .dim-row label {
+        width: 86px;
+        flex-shrink: 0;
+        font-weight: 600;
+        color: #1e2f2a;
+        font-size: 0.86rem;
+    }
+
+    .dim-row input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 14px;
+        border: 1px solid #cfdfd9;
+        border-radius: 16px;
+        font-size: 0.95rem;
+        background: white;
+        transition: 0.2s;
+    }
+
+    .dim-row input:focus {
+        outline: none;
+        border-color: #2a6b52;
+        box-shadow: 0 0 0 3px rgba(42, 107, 82, 0.18);
+    }
+
+    .dim-row select {
+        width: 78px;
+        flex-shrink: 0;
+        padding: 10px 4px;
+        border: 1px solid #cfdfd9;
+        border-radius: 16px;
+        font-size: 0.85rem;
+        background: white;
+        color: #1f4e3f;
+        cursor: pointer;
+    }
+
+    .dim-row select:focus {
+        outline: none;
+        border-color: #2a6b52;
+    }
+
+    .unit-fixed {
+        width: 78px;
+        flex-shrink: 0;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #5f7c72;
+        font-weight: 600;
+    }
+
+    .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 0.85rem;
+        color: #3a5a4e;
+        margin-top: 6px;
+        cursor: pointer;
+    }
+
+    .checkbox-row input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #2a6b52;
+    }
+
+    /* ---------- 结果区 ---------- */
+    .result-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 10px 6px;
+        border-bottom: 1px solid #ecf3ef;
+        font-size: 0.9rem;
+        color: #2c4a3e;
+    }
+
+    .result-row:last-child {
+        border-bottom: none;
+    }
+
+    .result-row b {
+        font-weight: 700;
+        font-size: 1.02rem;
+        color: #1f3d34;
+    }
+
+    .result-row.main {
+        background: #e8f3ef;
+        border-radius: 18px;
+        padding: 14px 16px;
+        border-bottom: none;
+        margin: 10px 0;
+    }
+
+    .result-row.main span {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .result-row.main b {
+        font-size: 1.45rem;
+        color: #1e6b51;
+        letter-spacing: -0.4px;
+    }
+
+    .hint-box {
+        font-size: 0.78rem;
+        background: #eef2f0;
+        color: #3f5c62;
+        padding: 9px 13px;
+        border-radius: 16px;
+        margin: 10px 0;
+        line-height: 1.5;
+    }
+
+    .conv-box {
+        background: #f4f9f6;
+        border-radius: 20px;
+        padding: 13px 16px;
+        margin-top: 16px;
+        border-left: 3px solid #2a6b52;
+    }
+
+    .conv-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #1d6b4c;
+        margin-bottom: 8px;
+    }
+
+    .conv-line {
+        font-size: 0.75rem;
+        color: #456b5d;
+        font-family: 'Courier New', monospace;
+        line-height: 1.7;
+        word-break: break-word;
+    }
+
+    .formula-box {
+        background: #f4f9f6;
+        border-radius: 20px;
+        padding: 13px 16px;
+        margin-top: 16px;
+        font-size: 0.74rem;
+        font-family: 'Courier New', monospace;
+        color: #1f4e3f;
+        border-left: 3px solid #2a6b52;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.75;
+    }
+
+    .formula-box strong {
+        color: #1d6b4c;
+    }
+
+    .error-msg {
+        color: #c7362b;
+        background: #ffe9e7;
+        padding: 12px 16px;
+        border-radius: 24px;
+        font-size: 0.85rem;
+        margin-top: 14px;
+        line-height: 1.5;
+    }
+
+    .footnote {
+        font-size: 0.7rem;
+        color: #8d9e97;
+        text-align: center;
+        margin-top: 22px;
+        border-top: 1px solid #dfeae5;
+        padding-top: 14px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 780px) {
+        body {
+            padding: 14px 10px;
+        }
+
+        .content {
+            padding: 16px;
+            gap: 18px;
+        }
+
+        .tabs {
+            padding: 16px 16px 0 16px;
+        }
+
+        .header {
+            padding: 22px 20px;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+        }
+
+        .dim-row label {
+            width: 74px;
+            font-size: 0.82rem;
+        }
+
+        .dim-row select,
+        .unit-fixed {
+            width: 66px;
+        }
+
+        .output-section {
+            padding: 16px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="calculator-card">
+        <div class="header">
+            <h1>📐 板材切割用料换算器</h1>
+        </div>
+
+        <!-- 模式切换 -->
+        <div class="tabs">
+            <div class="tab active" data-mode="qty2mat">🧮 按产品数量 → 算用料</div>
+            <div class="tab" data-mode="mat2qty">📦 按材料 → 算产量</div>
+        </div>
+
+        <div class="content">
+            <!-- ==================== 左侧输入区 ==================== -->
+            <div class="input-section">
+
+                <!-- 原材料 -->
+                <div class="panel">
+                    <div class="sub-title">📦 原材料（大板）</div>
+                    <div class="dim-row">
+                        <label>长 L</label>
+                        <input type="number" id="rawL" value="0" step="any" min="0">
+                        <select id="rawL_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                    <div class="dim-row">
+                        <label>宽 W</label>
+                        <input type="number" id="rawW" value="0" step="any" min="0">
+                        <select id="rawW_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                    <div class="dim-row">
+                        <label>厚 T</label>
+                        <input type="number" id="rawT" value="0" step="any" min="0">
+                        <select id="rawT_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 产品 -->
+                <div class="panel">
+                    <div class="sub-title">🧩 产品（小片）</div>
+                    <div class="dim-row">
+                        <label>长 l</label>
+                        <input type="number" id="partL" value="0" step="any" min="0">
+                        <select id="partL_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                    <div class="dim-row">
+                        <label>宽 w</label>
+                        <input type="number" id="partW" value="0" step="any" min="0">
+                        <select id="partW_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                    <div class="dim-row">
+                        <label>厚 t</label>
+                        <input type="number" id="partT" value="0" step="any" min="0">
+                        <select id="partT_unit">
+                            <option value="mm" selected>mm</option>
+                            <option value="cm">cm</option>
+                            <option value="m">m</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 切割参数 -->
+                <div class="panel">
+                    <div class="sub-title">🔪 切割参数（锯缝）</div>
+                    <div class="dim-row">
+                        <label>锯缝(长宽)</label>
+                        <input type="number" id="kerf" value="0" step="any" min="0">
+                        <span class="unit-fixed">mm</span>
+                    </div>
+                    <div class="dim-row">
+                        <label>锯缝(厚度)</label>
+                        <input type="number" id="kerfT" value="0" step="any" min="0">
+                        <span class="unit-fixed">mm</span>
+                    </div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="rotateOpt" checked>
+                        <span>允许产品长宽互换（旋转 90° 排布，提高出材率）</span>
+                    </div>
+                </div>
+
+                <!-- 计算目标 -->
+                <div class="panel">
+                    <div class="sub-title">🎯 计算目标</div>
+
+                    <!-- 模式A：产品数量 -->
+                    <div class="dim-row" id="qtyInputWrap">
+                        <label>产品数量</label>
+                        <input type="number" id="targetQty" value="0" step="0.1" min="0">
+                        <span class="unit-fixed">个</span>
+                    </div>
+
+                    <!-- 模式B：材料数量 -->
+                    <div class="dim-row" id="matInputWrap" style="display:none;">
+                        <label>材料数量</label>
+                        <input type="number" id="matAmount" value="0" step="0.1" min="0">
+                        <select id="matUnit">
+                            <option value="sheet" selected>张</option>
+                            <option value="m3">m³</option>
+                            <option value="cm3">cm³</option>
+                            <option value="mm3">mm³</option>
+                        </select>
+                    </div>
+
+                    <div class="hint-box" id="goalHint">
+                        💡 输入你需要生产的产品数量，自动算出至少需要几张整板（可精确到 0.1 张）。
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==================== 右侧结果区 ==================== -->
+            <div class="output-section">
+                <div class="sub-title" style="margin-top:0;">📊 计算结果</div>
+
+                <div class="result-row">
+                    <span>单张板可出产品</span>
+                    <b id="perSheet">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>排样明细（长 × 宽 × 厚）</span>
+                    <b id="layoutDetail">--</b>
+                </div>
+
+                <div class="hint-box" id="rotateInfo">—</div>
+
+                <div class="result-row main">
+                    <span id="mainLabel">需要板材</span>
+                    <b id="mainValue">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>实际总产出</span>
+                    <b id="totalOutput">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>材料利用率</span>
+                    <b id="utilization">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>材料总体积</span>
+                    <b id="totalMatVol">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>产品总体积</span>
+                    <b id="totalPartVol">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>余料 / 废料体积</span>
+                    <b id="wasteVol">--</b>
+                </div>
+
+                <div class="result-row">
+                    <span>单件产品用料体积</span>
+                    <b id="unitVol">--</b>
+                </div>
+
+                <div class="conv-box" id="convBox">
+                    <div class="conv-title">📏 尺寸换算对照</div>
+                    <div class="conv-line" id="convPart">—</div>
+                    <div class="conv-line" id="convRaw">—</div>
+                </div>
+
+                <div class="formula-box" id="formulaBox">
+                    <!-- 动态公式 -->
+                </div>
+
+                <div id="errMsg" class="error-msg" style="display:none;"></div>
+
+                <div class="footnote">
+                    排样方式：简单网格切分（长向 × 宽向 × 厚向层数），已扣除锯缝<br>
+                    体积换算：1 m³ = 1000 dm³ = 1,000,000 cm³ = 1,000,000,000 mm³
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* =========================================================
+       单位换算常量
+       ========================================================= */
+    const UNIT_LEN = { mm: 1, cm: 10, m: 1000 };          // 换算到 mm
+    const UNIT_VOL = { mm3: 1, cm3: 1e3, m3: 1e9 };       // 换算到 mm³
+
+    let currentMode = 'qty2mat';
+
+    /* =========================================================
+       基础工具
+       ========================================================= */
+    function num(id) {
+        const v = parseFloat(document.getElementById(id).value);
+        return isNaN(v) ? 0 : v;
+    }
+
+    // 读取带单位的尺寸，统一返回 mm
+    function dim(id) {
+        const u = document.getElementById(id + '_unit').value;
+        return num(id) * UNIT_LEN[u];
+    }
+
+    // 去掉小数末尾多余的 0
+    function trim(n, d) {
+        d = (d === undefined) ? 4 : d;
+        let s = Number(n).toFixed(d);
+        s = s.replace(/\.?0+$/, '');
+        return (s === '' || s === '-' || s === 'NaN') ? '0' : s;
+    }
+
+    // 数量保留一位小数（板材张数 / 产品个数）
+    function fmtQty(n) {
+        if (!isFinite(n)) return '0';
+        return trim(n, 1);
+    }
+
+    // 整数千分位
+    function fmtInt(n) {
+        return Math.round(n).toLocaleString('zh-CN');
+    }
+
+    // 体积自适应显示
+    function fmtVol(mm3) {
+        const m3 = mm3 / 1e9;
+        const cm3 = mm3 / 1e3;
+        if (m3 >= 0.001) {
+            return m3.toFixed(6).replace(/\.?0+$/, '') + ' m³';
+        }
+        if (cm3 >= 1) {
+            return cm3.toFixed(2).replace(/\.?0+$/, '') + ' cm³';
+        }
+        return mm3.toFixed(2).replace(/\.?0+$/, '') + ' mm³';
+    }
+
+    /* =========================================================
+       核心：单方向能排几件
+       ========================================================= */
+    function countInDir(rawDim, partDim, kerf) {
+        if (!(rawDim > 0) || !(partDim > 0) || kerf < 0) return 0;
+        const step = partDim + kerf;
+        if (step <= 0) return 0;
+
+        let n = Math.floor((rawDim + kerf) / step);
+        if (!isFinite(n) || n < 0) return 0;
+
+        while (n > 0 && n * partDim + (n - 1) * kerf > rawDim + 1e-7) n--;
+        return n;
+    }
+
+    /* =========================================================
+       平面排样：比较正向 / 旋转 90° 两种方案
+       ========================================================= */
+    function bestLayout(L, W, l, w, kerf, allowRotate) {
+        const nx1 = countInDir(L, l, kerf);
+        const ny1 = countInDir(W, w, kerf);
+        let best = { nx: nx1, ny: ny1, total: nx1 * ny1, rotated: false };
+
+        if (allowRotate && Math.abs(l - w) > 1e-9) {
+            const nx2 = countInDir(L, w, kerf);
+            const ny2 = countInDir(W, l, kerf);
+            if (nx2 * ny2 > best.total) {
+                best = { nx: nx2, ny: ny2, total: nx2 * ny2, rotated: true };
+            }
+        }
+        return best;
+    }
+
+    /* =========================================================
+       主计算
+       ========================================================= */
+    function update() {
+        const errEl = document.getElementById('errMsg');
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+
+        function fail(msg) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+            document.getElementById('formulaBox').textContent = '参数异常，无法计算。';
+        }
+
+        /* ---------- 1. 读取输入 ---------- */
+        const rawL = dim('rawL');
+        const rawW = dim('rawW');
+        const rawT = dim('rawT');
+        const partL = dim('partL');
+        const partW = dim('partW');
+        const partT = dim('partT');
+        const kerf = num('kerf');
+        const kerfT = num('kerfT');
+        const allowRotate = document.getElementById('rotateOpt').checked;
+
+        /* ---------- 2. 校验 ---------- */
+        if (!(rawL > 0 && rawW > 0 && rawT > 0)) {
+            return fail('⚠️ 原材料的长 / 宽 / 厚必须都大于 0');
+        }
+        if (!(partL > 0 && partW > 0 && partT > 0)) {
+            return fail('⚠️ 产品的长 / 宽 / 厚必须都大于 0');
+        }
+        if (kerf < 0 || kerfT < 0) {
+            return fail('⚠️ 锯缝不能为负数');
+        }
+
+        /* ---------- 3. 排样 ---------- */
+        const lay = bestLayout(rawL, rawW, partL, partW, kerf, allowRotate);
+        const nz = countInDir(rawT, partT, kerfT);
+        const perSheet = lay.total * nz;
+
+        if (perSheet === 0) {
+            if (lay.total === 0) {
+                return fail('❌ 长 × 宽方向放不下该产品（已计入锯缝），请检查尺寸或锯缝设置');
+            }
+            return fail('❌ 厚度方向切不出产品，请检查产品厚度 / 原材料厚度 / 厚度向锯缝');
+        }
+
+        /* ---------- 4. 体积基础数据 ---------- */
+        const volSheet = rawL * rawW * rawT;   // 单张板体积 mm³
+        const volPart = partL * partW * partT; // 单件产品体积 mm³
+
+        /* ---------- 5. 按模式求解 ---------- */
+        let sheets = 0;         // 使用的板材数量（可为小数，保留一位）
+        let produced = 0;       // 实际总产出件数（可为小数）
+        let noteText = '';
+
+        if (currentMode === 'qty2mat') {
+            const target = num('targetQty');
+            if (!(target > 0)) return fail('⚠️ 请输入大于 0 的产品数量');
+
+            // 板材允许小数，向上进位到 0.1 张，保证材料足够
+            sheets = Math.ceil(target / perSheet * 10 - 1e-9) / 10;
+            produced = sheets * perSheet;
+
+            const surplus = produced - target;
+            noteText = surplus > 1e-9
+                ? `📌 目标 ${fmtQty(target)} 个，需 ${fmtQty(sheets)} 张板，实际可产出 ${fmtQty(produced)} 个，多出 ${fmtQty(surplus)} 个（可作为备品）`
+                : `📌 目标 ${fmtQty(target)} 个，需 ${fmtQty(sheets)} 张板，正好满足`;
+        } else {
+            const amt = num('matAmount');
+            const unit = document.getElementById('matUnit').value;
+            if (!(amt > 0)) return fail('⚠️ 请输入大于 0 的材料数量');
+
+            if (unit === 'sheet') {
+                sheets = amt;
+                noteText = `📌 共 ${fmtQty(sheets)} 张板（约 ${fmtVol(sheets * volSheet)}）`;
+            } else {
+                const totalVolMM3 = amt * UNIT_VOL[unit];
+                sheets = totalVolMM3 / volSheet;
+                noteText = `📌 材料体积 ${fmtVol(totalVolMM3)}，折合 ${fmtQty(sheets)} 张板`;
+            }
+            produced = sheets * perSheet;
+        }
+
+        /* ---------- 6. 体积统计 ---------- */
+        const totalMatVol = sheets * volSheet;
+        const totalPartVol = produced * volPart;
+        const wasteVol = Math.max(0, totalMatVol - totalPartVol);
+        const util = totalMatVol > 0 ? (totalPartVol / totalMatVol) * 100 : 0;
+
+        /* ---------- 7. 写入结果 ---------- */
+        document.getElementById('perSheet').textContent = fmtInt(perSheet) + ' 个';
+        document.getElementById('layoutDetail').textContent =
+            `${lay.nx} × ${lay.ny} × ${nz}`;
+
+        document.getElementById('rotateInfo').textContent = allowRotate
+            ? (lay.rotated ? '🔄 已旋转 90° 排布，出材率更优' : '🔄 旋转已启用，正排即为最优方案')
+            : '❄️ 旋转未启用（按输入方向排布）';
+
+        if (currentMode === 'qty2mat') {
+            document.getElementById('mainLabel').textContent = '需要板材';
+            document.getElementById('mainValue').textContent = fmtQty(sheets) + ' 张';
+        } else {
+            document.getElementById('mainLabel').textContent = '可生产产品';
+            document.getElementById('mainValue').textContent = fmtQty(produced) + ' 个';
+        }
+
+        document.getElementById('totalOutput').textContent = fmtQty(produced) + ' 个';
+        document.getElementById('utilization').textContent = util.toFixed(2) + ' %';
+        document.getElementById('totalMatVol').textContent = fmtVol(totalMatVol);
+        document.getElementById('totalPartVol').textContent = fmtVol(totalPartVol);
+        document.getElementById('wasteVol').textContent = fmtVol(wasteVol);
+        document.getElementById('unitVol').textContent = fmtVol(volPart);
+
+        /* ---------- 8. 尺寸换算对照 ---------- */
+        function convLine(name, L, W, T) {
+            const toCm = v => trim(v / 10, 3);
+            const toM = v => trim(v / 1000, 6);
+            return `${name}：${trim(L, 3)} × ${trim(W, 3)} × ${trim(T, 3)} mm `
+                + `＝ ${toCm(L)} × ${toCm(W)} × ${toCm(T)} cm `
+                + `＝ ${toM(L)} × ${toM(W)} × ${toM(T)} m`;
+        }
+        document.getElementById('convPart').textContent = convLine('产品', partL, partW, partT);
+        document.getElementById('convRaw').textContent = convLine('板材', rawL, rawW, rawT);
+
+        /* ---------- 9. 计算过程 ---------- */
+        const formula = [
+            '📐 计算过程',
+            '',
+            '① 平面排样（已扣除锯缝 ' + trim(kerf, 3) + ' mm）',
+            `   长向件数 = floor((${trim(rawL, 3)} + ${trim(kerf, 3)}) ÷ (${trim(lay.rotated ? partW : partL, 3)} + ${trim(kerf, 3)})) = ${lay.nx}`,
+            `   宽向件数 = floor((${trim(rawW, 3)} + ${trim(kerf, 3)}) ÷ (${trim(lay.rotated ? partL : partW, 3)} + ${trim(kerf, 3)})) = ${lay.ny}`,
+            `   每层件数 = ${lay.nx} × ${lay.ny} = ${lay.total}` + (lay.rotated ? '（产品旋转 90°）' : ''),
+            '',
+            '② 厚度方向层数（锯缝 ' + trim(kerfT, 3) + ' mm）',
+            `   层数 = floor((${trim(rawT, 3)} + ${trim(kerfT, 3)}) ÷ (${trim(partT, 3)} + ${trim(kerfT, 3)})) = ${nz}`,
+            `   单张板总产出 = ${lay.total} × ${nz} = ${fmtInt(perSheet)} 个`,
+            '',
+            '③ 体积与利用率',
+            `   单张板体积 = ${trim(rawL, 3)} × ${trim(rawW, 3)} × ${trim(rawT, 3)} = ${fmtVol(volSheet)}`,
+            `   单件体积   = ${trim(partL, 3)} × ${trim(partW, 3)} × ${trim(partT, 3)} = ${fmtVol(volPart)}`,
+            `   板材用量   = ${fmtQty(sheets)} 张`,
+            `   材料总体积 = ${fmtQty(sheets)} 张 × ${fmtVol(volSheet)} = ${fmtVol(totalMatVol)}`,
+            `   产品总体积 = ${fmtQty(produced)} 个 × ${fmtVol(volPart)} = ${fmtVol(totalPartVol)}`,
+            `   利用率 = ${fmtVol(totalPartVol)} ÷ ${fmtVol(totalMatVol)} = ${util.toFixed(2)}%`,
+            '',
+            '④ 结果',
+            noteText
+        ].join('\n');
+
+        document.getElementById('formulaBox').textContent = formula;
+    }
+
+    /* =========================================================
+       模式切换
+       ========================================================= */
+    function switchMode(mode) {
+        currentMode = mode;
+
+        document.querySelectorAll('.tab').forEach(t => {
+            t.classList.toggle('active', t.dataset.mode === mode);
+        });
+
+        const qtyWrap = document.getElementById('qtyInputWrap');
+        const matWrap = document.getElementById('matInputWrap');
+        const hint = document.getElementById('goalHint');
+
+        if (mode === 'qty2mat') {
+            qtyWrap.style.display = 'flex';
+            matWrap.style.display = 'none';
+            hint.textContent = '💡 输入你需要生产的产品数量，自动算出至少需要几张整板（可精确到 0.1 张）。';
+        } else {
+            qtyWrap.style.display = 'none';
+            matWrap.style.display = 'flex';
+            hint.textContent = '💡 输入材料数量（张数或体积，张数可精确到 0.1），自动算出最多能生产多少个产品。';
+        }
+
+        update();
+    }
+
+    /* =========================================================
+       事件绑定
+       ========================================================= */
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    [
+        'rawL', 'rawW', 'rawT',
+        'partL', 'partW', 'partT',
+        'kerf', 'kerfT',
+        'targetQty', 'matAmount'
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', update);
+    });
+
+    [
+        'rawL_unit', 'rawW_unit', 'rawT_unit',
+        'partL_unit', 'partW_unit', 'partT_unit',
+        'matUnit'
+    ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', update);
+    });
+
+    document.getElementById('rotateOpt').addEventListener('change', update);
+
+    /* =========================================================
+       数量输入框失焦时规范为一位小数
+       ========================================================= */
+    ['targetQty', 'matAmount'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('blur', () => {
+            const v = parseFloat(el.value);
+            if (!isNaN(v) && v > 0) {
+                el.value = Math.round(v * 10) / 10;
+            }
+            update();
+        });
+    });
+
+    /* =========================================================
+       初始化
+       ========================================================= */
+    update();
+
+    /* =========================================================
+       回车键跳转到下一个数字输入框
+       ========================================================= */
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+
+        const el = e.target;
+        if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return;
+
+        e.preventDefault();
+
+        const inputs = Array.from(document.querySelectorAll('input[type="number"]'))
+            .filter(inp => inp.offsetParent !== null && !inp.disabled && !inp.readOnly);
+
+        const idx = inputs.indexOf(el);
+        if (idx === -1) return;
+
+        const next = inputs[(idx + 1) % inputs.length];
+        next.focus();
+        next.select();
+    });
+</script>
+</body>
+</html>
