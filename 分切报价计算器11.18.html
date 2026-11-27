@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>板材切割报价助手 | 体积基价+公式展示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f0f4f8;
+            margin: 0;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a3c34 0%, #2a6b52 100%);
+            color: white;
+            padding: 28px 32px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-weight: 600;
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            margin: 0;
+            opacity: 0.85;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+        }
+
+        .input-section {
+            flex: 1.2;
+            min-width: 280px;
+        }
+
+        .output-section {
+            flex: 1;
+            min-width: 280px;
+            background: #fefbf6;
+            border-radius: 28px;
+            padding: 20px 24px;
+            box-shadow: inset 0 1px 3px #0001, 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group label {
+            width: 150px;
+            font-weight: 600;
+            color: #1e2f2a;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 14px;
+            border: 1px solid #cfdfd9;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #2a6b52;
+            box-shadow: 0 0 0 3px rgba(42,107,82,0.2);
+        }
+
+        .inline-hint {
+            font-size: 0.75rem;
+            color: #6c7a76;
+            margin-left: 6px;
+        }
+
+        .row-double {
+            background: #f9fafc;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .sub-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f4e3f;
+            border-left: 4px solid #2a6b52;
+            padding-left: 12px;
+            margin: 0 0 12px 0;
+        }
+
+        .hr-light {
+            margin: 20px 0;
+            border: none;
+            height: 1px;
+            background: #e2e8e4;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 12px 8px;
+            border-bottom: 1px solid #ecf3ef;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: #2c4a3e;
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1f3d34;
+            letter-spacing: -0.2px;
+        }
+
+        .stat-value small {
+            font-size: 0.75rem;
+            font-weight: normal;
+            color: #5f7c72;
+        }
+
+        .highlight {
+            background: #e8f3ef;
+            border-radius: 20px;
+            margin: 12px 0;
+            padding: 10px 12px;
+        }
+
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e6b51;
+        }
+
+        .footnote {
+            font-size: 0.7rem;
+            color: #8d9e97;
+            text-align: center;
+            margin-top: 24px;
+            border-top: 1px solid #dfeae5;
+            padding-top: 16px;
+        }
+
+        .error-msg {
+            color: #c7362b;
+            background: #ffe9e7;
+            padding: 12px 16px;
+            border-radius: 28px;
+            font-size: 0.85rem;
+            margin-top: 16px;
+        }
+
+        .rotate-info {
+            font-size: 0.8rem;
+            background: #eef2f0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+
+        .glue-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #3f5c62;
+        }
+
+        .formula-box {
+            background: #f4f9f6;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            font-family: 'Courier New', monospace;
+            color: #1f4e3f;
+            border-left: 3px solid #2a6b52;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .formula-box strong {
+            color: #1d6b4c;
+        }
+        
+        /* 新增 复制报价文本区域 */
+        .copy-area {
+            background: #eef3f0;
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin-top: 20px;
+            border: 1px solid #cde0d8;
+        }
+        .copy-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1f4e3f;
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            word-break: break-all;
+            font-family: monospace;
+            margin-bottom: 12px;
+            border: 1px solid #cfdfd9;
+        }
+        .copy-btn {
+            background: #2a6b52;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            text-align: center;
+        }
+        .copy-btn:active {
+            background: #1e4f3e;
+            transform: scale(0.97);
+        }
+        .copy-tip {
+            font-size: 0.7rem;
+            color: #5f7c72;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 780px) {
+            .content {
+                padding: 20px;
+            }
+            .form-group label {
+                width: 100%;
+            }
+            .form-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .form-control {
+                width: 100%;
+            }
+            .stat-value {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="calculator-card">
+        <div class="header">
+            <h1>📐 板材切割报价助手</h1>
+        </div>
+        <div class="content">
+            <!-- 左侧输入区 -->
+            <div class="input-section">
+                <div class="row-double">
+                    <div class="sub-title">📦 原材料 (母板)</div>
+                    <div class="form-group">
+                        <label>🧩 快速选择</label>
+                        <select id="rawPreset" class="form-control">
+                            <option value="">— 请选择（自动填充长/宽/基价） —</option>
+                            <option value="38">38度 (3000×1000，单价1.1元)</option>
+                            <option value="45">45度 (2800×1000，单价1.25元)</option>
+                            <option value="60">60度 (2600×1000，单价1.9元)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 长度 (L)</label>
+                        <input type="number" id="rawLength" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📐 宽度 (W)</label>
+                        <input type="number" id="rawWidth" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 厚度 (T)</label>
+                        <input type="number" id="rawThick" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                </div>
+
+                <div class="row-double">
+                    <div class="sub-title">🔪 成品 (小片)</div>
+                    <div class="form-group">
+                        <label>📏 长度 (l)</label>
+                        <input type="number" id="partLength" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📐 宽度 (w)</label>
+                        <input type="number" id="partWidth" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 厚度 (t)</label>
+                        <input type="number" id="partThick" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                </div>
+
+                <div class="row-double">
+                    <div class="sub-title">⚙️ 切割工艺参数</div>
+                    <div class="form-group">
+                        <label>🔪 锯缝 (长/宽向)</label>
+                        <input type="number" id="kerfLW" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📚 锯缝 (厚度向)</label>
+                        <input type="number" id="kerfThick" class="form-control" step="0.001" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>🔄 旋转优化</label>
+                        <div style="flex:1; display: flex; align-items: center;">
+                            <input type="checkbox" id="rotateOptim" style="width: 20px; height: 20px; margin-right: 8px;" checked>
+                            <span style="font-size: 0.85rem;">允许成品长宽互换 (提高出材率)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row-double">
+                    <div class="sub-title">💰 成本 & 报价 (体积基价)</div>
+                    <div class="form-group">
+                        <label>💵 基价 (元/㎡·mm)</label>
+                        <input type="number" id="basePrice" class="form-control" step="0.001" placeholder="元/(㎡·mm)">
+                        <span class="inline-hint">每平方米每毫米厚度单价</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📦 原材料数量 (张)</label>
+                        <input type="number" id="sheetQty" class="form-control" step="1" min="1" placeholder="张数">
+                        <span class="inline-hint">张</span>
+                    </div>
+                    <div class="form-group">
+                        <label>⚙️ 其他成本</label>
+                        <input type="number" id="extraCost" class="form-control" step="0.001" placeholder="元">
+                        <span class="inline-hint">总附加费(切割/人工)</span>
+                    </div>
+                    
+                    <!-- 贴胶模块 -->
+                    <div style="margin-top: 8px; border-top: 1px dashed #cbdcd6; padding-top: 12px;">
+                        <div class="sub-title" style="margin-bottom: 8px;">🧴 贴胶成本 (按面积)</div>
+                        <div class="form-group">
+                            <label>💧 胶水价格</label>
+                            <input type="number" id="gluePrice" class="form-control" value="3" step="0.001" placeholder="元/㎡">
+                            <span class="inline-hint">元/平方米</span>
+                        </div>
+                        <div class="form-group">
+                            <label>🔄 刷胶次数</label>
+                            <input type="number" id="glueTimes" class="form-control" step="1" min="0" placeholder="次数">
+                            <span class="inline-hint">每件刷胶次数</span>
+                        </div>
+                        <div class="form-group">
+                            <label>📐 计费面积基准</label>
+                            <div style="flex:1; font-size:0.75rem; color:#5a6e66;">面积 = 原材料长 × 宽 (㎡) &nbsp;|&nbsp; 胶水总成本 = 单价 × 面积 × 次数</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📈 目标利润率</label>
+                        <input type="number" id="profitMargin" class="form-control" step="0.1" placeholder="%">
+                        <span class="inline-hint">% (成本加成)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧结果区域 -->
+            <div class="output-section">
+                <div class="sub-title" style="margin-top: 0;">📊 切割结果 & 报价</div>
+                <div id="resultArea">
+                    <div class="stat-item">
+                        <span class="stat-label">📌 可切割总数</span>
+                        <span class="stat-value" id="totalQty">--</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔢 排样明细 (L×W×T)</span>
+                        <span class="stat-value" id="layoutDetail">-- × -- × --</span>
+                    </div>
+                    <div id="rotateInfo" class="rotate-info"></div>
+
+                    <div class="hr-light"></div>
+                    <div class="stat-item highlight">
+                        <span class="stat-label">💰 单件材料成本</span>
+                        <span class="stat-value" id="unitCost">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item glue-item">
+                        <span>🧴 单件贴胶成本</span>
+                        <span><strong id="unitGlueCost">0.00</strong> <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">💎 建议售价 (成本加成)</span>
+                        <span class="stat-value price-tag" id="suggestPrice">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📈 单个利润</span>
+                        <span class="stat-value" id="unitProfit">-- <small>元</small></span>
+                    </div>
+                    <div class="hr-light"></div>
+                    <div class="stat-item">
+                        <span class="stat-label">🧮 总体积利用率</span>
+                        <span class="stat-value" id="volUtil">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🗂️ 总原材料成本</span>
+                        <span class="stat-value" id="totalMaterialCost">-- <small>元</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">➕ 其他附加成本</span>
+                        <span class="stat-value" id="showExtra">0 <small>元</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🧴 贴胶总成本</span>
+                        <span class="stat-value" id="totalGlueCost">0 <small>元</small></span>
+                    </div>
+                    
+                    <!-- 公式展示区域 -->
+                    <div class="formula-box" id="formulaDisplay">
+                        <!-- 动态填充公式 -->
+                    </div>
+                    
+                    <!-- 可复制报价文本模块 -->
+                    <div class="copy-area" id="copyArea" style="display: none;">
+                        <div class="copy-text" id="quoteText"></div>
+                        <button class="copy-btn" id="copyBtn">📋 复制报价文本</button>
+                        <div class="copy-tip">点击复制后，可直接粘贴到微信聊天</div>
+                    </div>
+                    
+                    <div id="errorMsg" class="error-msg" style="display: none;"></div>
+                </div>
+                <div class="footnote">
+                    ※ 原材料成本 = 基价 × (长×宽/1e6) × 厚 × 张数 &nbsp;|&nbsp; 售价 = 总成本×(1+利润率%)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM 元素
+    const rawLengthInp = document.getElementById('rawLength');
+    const rawWidthInp = document.getElementById('rawWidth');
+    const rawThickInp = document.getElementById('rawThick');
+    const partLengthInp = document.getElementById('partLength');
+    const partWidthInp = document.getElementById('partWidth');
+    const partThickInp = document.getElementById('partThick');
+    const kerfLWInp = document.getElementById('kerfLW');
+    const kerfThickInp = document.getElementById('kerfThick');
+    const rotateOptChk = document.getElementById('rotateOptim');
+    const basePriceInp = document.getElementById('basePrice');
+    const sheetQtyInp = document.getElementById('sheetQty');
+    const extraCostInp = document.getElementById('extraCost');
+    const profitMarginInp = document.getElementById('profitMargin');
+    const gluePriceInp = document.getElementById('gluePrice');
+    const glueTimesInp = document.getElementById('glueTimes');
+    const rawPresetSel = document.getElementById('rawPreset');
+
+    // 输出元素
+    const totalQtySpan = document.getElementById('totalQty');
+    const layoutDetailSpan = document.getElementById('layoutDetail');
+    const rotateInfoDiv = document.getElementById('rotateInfo');
+    const unitCostSpan = document.getElementById('unitCost');
+    const suggestPriceSpan = document.getElementById('suggestPrice');
+    const unitProfitSpan = document.getElementById('unitProfit');
+    const volUtilSpan = document.getElementById('volUtil');
+    const totalMaterialCostSpan = document.getElementById('totalMaterialCost');
+    const showExtraSpan = document.getElementById('showExtra');
+    const errorMsgDiv = document.getElementById('errorMsg');
+    const unitGlueCostSpan = document.getElementById('unitGlueCost');
+    const totalGlueCostSpan = document.getElementById('totalGlueCost');
+    const formulaDisplayDiv = document.getElementById('formulaDisplay');
+    
+    // 复制相关元素
+    const copyAreaDiv = document.getElementById('copyArea');
+    const quoteTextSpan = document.getElementById('quoteText');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function getFloat(id, def = 0) {
+        let val = parseFloat(document.getElementById(id).value);
+        return isNaN(val) ? def : val;
+    }
+
+    // 排样核心函数
+    function calcCountInDir(rawDim, partDim, kerf) {
+        if (rawDim <= 0 || partDim <= 0) return 0;
+        if (partDim > rawDim && kerf === 0) return 0;
+        const denominator = partDim + kerf;
+        if (denominator <= 0) return 0;
+        const numerator = rawDim + kerf;
+        if (numerator < denominator) return 0;
+        let count = Math.floor(numerator / denominator);
+        if (count > 0) {
+            const totalUsed = count * partDim + (count - 1) * kerf;
+            if (totalUsed > rawDim + 1e-6) count = Math.max(0, count - 1);
+        }
+        return count;
+    }
+
+    function calcThickLayers(rawThick, partThick, kerfThick) {
+        if (rawThick <= 0 || partThick <= 0) return 0;
+        if (partThick > rawThick && kerfThick === 0) return 0;
+        const denominator = partThick + kerfThick;
+        if (denominator <= 0) return 0;
+        const numerator = rawThick + kerfThick;
+        if (numerator < denominator) return 0;
+        let layers = Math.floor(numerator / denominator);
+        if (layers > 0) {
+            const usedThick = layers * partThick + (layers - 1) * kerfThick;
+            if (usedThick > rawThick + 1e-6) layers--;
+        }
+        return Math.max(0, layers);
+    }
+
+    function computeLayoutAndQtys(rawL, rawW, partL, partW, kerf, enableRotate) {
+        const nx1 = calcCountInDir(rawL, partL, kerf);
+        const ny1 = calcCountInDir(rawW, partW, kerf);
+        const total1 = nx1 * ny1;
+        let bestNx = nx1, bestNy = ny1, rotated = false;
+        let bestTotal = total1;
+        if (enableRotate && (Math.abs(partL - partW) > 1e-6)) {
+            const nx2 = calcCountInDir(rawL, partW, kerf);
+            const ny2 = calcCountInDir(rawW, partL, kerf);
+            const total2 = nx2 * ny2;
+            if (total2 > bestTotal) {
+                bestTotal = total2;
+                bestNx = nx2;
+                bestNy = ny2;
+                rotated = true;
+            }
+        }
+        return { nx: bestNx, ny: bestNy, totalPlane: bestNx * bestNy, rotated };
+    }
+
+    function computeGlueCost(gluePricePerSqm, rawLengthMM, rawWidthMM, glueTimes) {
+        if (gluePricePerSqm <= 0 || glueTimes <= 0 || rawLengthMM <= 0 || rawWidthMM <= 0) return 0;
+        const areaSqm = (rawLengthMM * rawWidthMM) / 1_000_000;
+        return gluePricePerSqm * areaSqm * glueTimes;
+    }
+
+    // 根据刷胶次数生成背胶描述
+    function getGlueDesc(times) {
+        if (times <= 0) return '';
+        if (times === 1) return '单面背胶';
+        if (times === 2) return '双面背胶';
+        return '多次背胶';
+    }
+
+    // 生成可复制的报价文本
+    function generateQuoteText(partL, partW, partT, glueTimes, unitPrice) {
+        const formatDim = (val) => {
+            let s = val.toFixed(3).replace(/\.?0+$/, '');
+            return s;
+        };
+        const lenStr = formatDim(partL);
+        const widStr = formatDim(partW);
+        const thickStr = formatDim(partT);
+        const glueDesc = getGlueDesc(glueTimes);
+        const priceStr = unitPrice.toFixed(2);
+        if (glueDesc === '') {
+            return `${lenStr}*${widStr}*${thickStr}mm—${priceStr}元/个`;
+        } else {
+            return `${lenStr}*${widStr}*${thickStr}mm${glueDesc}—${priceStr}元/个`;
+        }
+    }
+
+    // 复制功能
+    function setupCopyButton() {
+        if (!copyBtn) return;
+        const newCopyBtn = copyBtn.cloneNode(true);
+        copyBtn.parentNode.replaceChild(newCopyBtn, copyBtn);
+        const finalBtn = newCopyBtn;
+        finalBtn.addEventListener('click', async () => {
+            const textToCopy = quoteTextSpan.innerText;
+            if (!textToCopy) return;
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                finalBtn.innerText = '✅ 已复制！';
+                setTimeout(() => { finalBtn.innerText = '📋 复制报价文本'; }, 1500);
+            } catch (err) {
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                finalBtn.innerText = '✅ 已复制！';
+                setTimeout(() => { finalBtn.innerText = '📋 复制报价文本'; }, 1500);
+            }
+        });
+    }
+
+    // 初始化空状态（未填写任何参数时）
+    function resetToEmpty() {
+        totalQtySpan.innerText = '--';
+        layoutDetailSpan.innerText = '-- × -- × --';
+        rotateInfoDiv.innerHTML = '';
+        unitCostSpan.innerHTML = '-- <small>元/个</small>';
+        suggestPriceSpan.innerHTML = '-- <small>元/个</small>';
+        unitProfitSpan.innerHTML = '-- <small>元</small>';
+        volUtilSpan.innerText = '--%';
+        totalMaterialCostSpan.innerHTML = '-- <small>元</small>';
+        showExtraSpan.innerText = '0 元';
+        unitGlueCostSpan.innerText = '0.00';
+        totalGlueCostSpan.innerText = '0.00 元';
+        formulaDisplayDiv.innerHTML = '';
+        copyAreaDiv.style.display = 'none';
+        errorMsgDiv.style.display = 'none';
+        errorMsgDiv.innerHTML = '';
+    }
+
+    function updateCalculation() {
+        // 若关键参数全部为空，则显示空状态（初始化时用）
+        const requiredIds = ['rawLength', 'rawWidth', 'rawThick', 'partLength', 'partWidth', 'partThick'];
+        const allEmpty = requiredIds.every(id => document.getElementById(id).value.trim() === '');
+        if (allEmpty) {
+            resetToEmpty();
+            return;
+        }
+
+        const rawL = getFloat('rawLength', 0);
+        const rawW = getFloat('rawWidth', 0);
+        const rawT = getFloat('rawThick', 0);
+        const partL = getFloat('partLength', 0);
+        const partW = getFloat('partWidth', 0);
+        const partT = getFloat('partThick', 0);
+        const kerfLW = getFloat('kerfLW', 0);
+        const kerfThick = getFloat('kerfThick', 0);
+        const basePrice = getFloat('basePrice', 0);      // 元/(㎡·mm)
+        const sheetQty = getFloat('sheetQty', 1);
+        const extraCost = getFloat('extraCost', 0);
+        const profitMargin = getFloat('profitMargin', 0);
+        const gluePrice = getFloat('gluePrice', 0);
+        const glueTimes = getFloat('glueTimes', 0);
+        const rotateEnabled = rotateOptChk.checked;
+
+        errorMsgDiv.style.display = 'none';
+        errorMsgDiv.innerHTML = '';
+
+        if (rawL <= 0 || rawW <= 0 || rawT <= 0) {
+            showError('原材料长/宽/厚度必须大于0');
+            return;
+        }
+        if (partL <= 0 || partW <= 0 || partT <= 0) {
+            showError('成品长/宽/厚度必须大于0');
+            return;
+        }
+        if (kerfLW < 0 || kerfThick < 0) {
+            showError('锯缝不能为负数');
+            return;
+        }
+        if (basePrice < 0 || sheetQty <= 0) {
+            showError('基价或数量无效');
+            return;
+        }
+        if (glueTimes < 0) {
+            showError('刷胶次数不能为负数');
+            return;
+        }
+
+        // 1. 排样
+        const { nx, ny, totalPlane, rotated } = computeLayoutAndQtys(rawL, rawW, partL, partW, kerfLW, rotateEnabled);
+        const nz = calcThickLayers(rawT, partT, kerfThick);
+        const totalPieces = totalPlane * nz;
+
+        if (totalPieces === 0) {
+            let reason = '';
+            if (totalPlane === 0) reason = '长宽方向无法排布任何成品';
+            else if (nz === 0) reason = '厚度方向无法切割';
+            showError(`⚠️ 无法切出完整成品！ ${reason}`);
+            totalQtySpan.innerText = '0';
+            layoutDetailSpan.innerText = `${nx} × ${ny} × ${nz}`;
+            rotateInfoDiv.innerHTML = rotated ? '已旋转优化' : '无优化';
+            unitCostSpan.innerText = '-- 元/个';
+            suggestPriceSpan.innerText = '-- 元/个';
+            unitProfitSpan.innerText = '-- 元';
+            volUtilSpan.innerText = '0%';
+            totalMaterialCostSpan.innerText = '0.00 元';
+            showExtraSpan.innerText = extraCost.toFixed(3) + ' 元';
+            unitGlueCostSpan.innerText = '0.00';
+            totalGlueCostSpan.innerText = '0.00 元';
+            formulaDisplayDiv.innerHTML = '无法生成公式，请调整参数。';
+            copyAreaDiv.style.display = 'none';
+            return;
+        }
+
+        // 2. 体积利用率
+        const rawVolume = rawL * rawW * rawT;
+        const partVolume = partL * partW * partT;
+        const totalPartVolume = totalPieces * partVolume;
+        const volumeUtil = rawVolume > 0 ? (totalPartVolume / rawVolume) * 100 : 0;
+
+        // 3. 原材料成本（体积基价：单价元/(㎡·mm) => 单张成本 = 单价 * (面积㎡) * 厚度mm）
+        const areaSqm = (rawL * rawW) / 1_000_000;          // 平方米
+        const costPerSheet = basePrice * areaSqm * rawT;    // 元/张
+        const totalMaterialCost = costPerSheet * sheetQty;
+
+        // 4. 胶水成本
+        const totalGlueCostVal = computeGlueCost(gluePrice, rawL, rawW, glueTimes);
+        const unitGlueCostVal = totalPieces > 0 ? totalGlueCostVal / totalPieces : 0;
+
+        // 5. 总成本 & 单件
+        const totalCost = totalMaterialCost + extraCost + totalGlueCostVal;
+        const unitCost = totalCost / totalPieces;
+        const suggestedPrice = unitCost * (1 + profitMargin / 100);
+        const unitProfit = suggestedPrice - unitCost;
+
+        // 6. 更新UI
+        totalQtySpan.innerText = totalPieces.toLocaleString();
+        let layoutText = (rotated && rotateEnabled) ? ` ${nx} × ${ny} × ${nz} (旋转90°)` : ` ${nx} × ${ny} × ${nz}`;
+        layoutDetailSpan.innerText = layoutText;
+        let rotateMsg = rotateEnabled ? (rotated ? '🔄 旋转优化已生效 ✅' : '🔄 旋转优化开启，原方向最优') : '❄️ 旋转未启用';
+        rotateInfoDiv.innerHTML = rotateMsg;
+        unitCostSpan.innerHTML = unitCost.toFixed(3) + ' <small>元/个</small>';
+        suggestPriceSpan.innerHTML = suggestedPrice.toFixed(3) + ' <small>元/个</small>';
+        unitProfitSpan.innerHTML = unitProfit.toFixed(3) + ' <small>元</small>';
+        volUtilSpan.innerHTML = volumeUtil.toFixed(2) + '%';
+        totalMaterialCostSpan.innerHTML = totalMaterialCost.toFixed(3) + ' 元';
+        showExtraSpan.innerText = extraCost.toFixed(3) + ' 元';
+        unitGlueCostSpan.innerText = unitGlueCostVal.toFixed(3);
+        totalGlueCostSpan.innerText = totalGlueCostVal.toFixed(3) + ' 元';
+
+        // 7. 公式展示（完整运算过程）
+        const formulaHtml = `
+            <strong>📐 完整运算公式</strong><br>
+            1️⃣ 原材料成本计算：<br>
+            &nbsp;&nbsp;基价 = ${basePrice.toFixed(4)} 元/(㎡·mm)<br>
+            &nbsp;&nbsp;单张面积 = ${rawL} mm × ${rawW} mm = ${(rawL*rawW).toFixed(0)} mm² = ${areaSqm.toFixed(6)} ㎡<br>
+            &nbsp;&nbsp;单张成本 = 基价 × 面积 × 厚度 = ${basePrice.toFixed(4)} × ${areaSqm.toFixed(6)} × ${rawT} = ${costPerSheet.toFixed(4)} 元/张<br>
+            &nbsp;&nbsp;总原材料成本 = 单张成本 × 张数 = ${costPerSheet.toFixed(4)} × ${sheetQty} = ${totalMaterialCost.toFixed(3)} 元<br>
+            2️⃣ 切割排样计算：<br>
+            &nbsp;&nbsp;长方向数量 = floor((${rawL} + ${kerfLW}) / (${partL} + ${kerfLW})) = ${nx}<br>
+            &nbsp;&nbsp;宽方向数量 = floor((${rawW} + ${kerfLW}) / (${partW} + ${kerfLW})) = ${ny}<br>
+            &nbsp;&nbsp;厚度方向层数 = floor((${rawT} + ${kerfThick}) / (${partT} + ${kerfThick})) = ${nz}<br>
+            &nbsp;&nbsp;单板成品数 = ${nx} × ${ny} × ${nz} = ${totalPieces} 个<br>
+            3️⃣ 胶水成本：<br>
+            &nbsp;&nbsp;单张面积 = ${areaSqm.toFixed(6)} ㎡，刷胶次数 = ${glueTimes}<br>
+            &nbsp;&nbsp;胶水总成本 = ${gluePrice.toFixed(3)} 元/㎡ × ${areaSqm.toFixed(6)} ㎡ × ${glueTimes} = ${totalGlueCostVal.toFixed(3)} 元<br>
+            4️⃣ 总成本与报价：<br>
+            &nbsp;&nbsp;总成本 = 原材料成本 + 其他成本 + 胶水成本 = ${totalMaterialCost.toFixed(3)} + ${extraCost.toFixed(3)} + ${totalGlueCostVal.toFixed(3)} = ${totalCost.toFixed(3)} 元<br>
+            &nbsp;&nbsp;单件成本 = ${totalCost.toFixed(3)} / ${totalPieces} = ${unitCost.toFixed(3)} 元/个<br>
+            &nbsp;&nbsp;目标利润率 = ${profitMargin}% → 售价 = 单件成本 × (1+${profitMargin/100}) = ${suggestedPrice.toFixed(3)} 元/个<br>
+            &nbsp;&nbsp;单件利润 = ${suggestedPrice.toFixed(3)} - ${unitCost.toFixed(3)} = ${unitProfit.toFixed(3)} 元
+        `;
+        formulaDisplayDiv.innerHTML = formulaHtml;
+
+        // 8. 生成可复制报价文本（更新显示）
+        const quoteStr = generateQuoteText(partL, partW, partT, glueTimes, suggestedPrice);
+        quoteTextSpan.innerText = quoteStr;
+        copyAreaDiv.style.display = 'block';
+        
+        setupCopyButton();
+
+        // 旋转提示补充
+        if (!rotateEnabled && (Math.abs(partL - partW) > 1e-6)) {
+            const { totalPlane: altPlane } = computeLayoutAndQtys(rawL, rawW, partL, partW, kerfLW, true);
+            const altTotal = altPlane * nz;
+            if (altTotal > totalPieces) {
+                rotateInfoDiv.innerHTML += `<span style="display:block; margin-top:6px; color:#2c6b4e;">💡 开启旋转可多切 ${altTotal - totalPieces} 个</span>`;
+            }
+        }
+    }
+
+    function showError(msg) {
+        errorMsgDiv.style.display = 'block';
+        errorMsgDiv.innerHTML = msg;
+        totalQtySpan.innerText = '0';
+        layoutDetailSpan.innerText = '0 × 0 × 0';
+        unitCostSpan.innerText = '-- 元/个';
+        suggestPriceSpan.innerText = '-- 元/个';
+        unitProfitSpan.innerText = '-- 元';
+        volUtilSpan.innerText = '0%';
+        unitGlueCostSpan.innerText = '0.00';
+        totalGlueCostSpan.innerText = '0.00 元';
+        formulaDisplayDiv.innerHTML = '参数错误，请检查输入值。';
+        copyAreaDiv.style.display = 'none';
+    }
+
+    // ===== 原材料快速选择（38度 / 45度 / 60度）=====
+    const rawPresets = {
+        '38': { length: 3000, width: 1000, price: 1.1 },
+        '45': { length: 2800, width: 1000, price: 1.25 },
+        '60': { length: 2600, width: 1000, price: 1.9 }
+    };
+
+    rawPresetSel.addEventListener('change', () => {
+        const preset = rawPresets[rawPresetSel.value];
+        if (!preset) return;
+        rawLengthInp.value = preset.length;
+        rawWidthInp.value = preset.width;
+        basePriceInp.value = preset.price;
+        updateCalculation();
+    });
+
+    // ===== 回车键切换到下一个输入框 =====
+    const focusableSelector = 'input[type="number"], select';
+    function getFocusableList() {
+        return Array.from(document.querySelectorAll(focusableSelector))
+            .filter(el => !el.disabled && el.offsetParent !== null);
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const el = document.activeElement;
+        if (!el || !el.matches(focusableSelector)) return;
+        e.preventDefault();
+        const list = getFocusableList();
+        const idx = list.indexOf(el);
+        if (idx === -1) return;
+        const next = list[idx + 1];
+        if (next) {
+            next.focus();
+            if (typeof next.select === 'function') {
+                try { next.select(); } catch (err) {}
+            }
+        } else {
+            el.blur();
+        }
+    });
+
+    const inputIds = ['rawLength', 'rawWidth', 'rawThick', 'partLength', 'partWidth', 'partThick',
+                      'kerfLW', 'kerfThick', 'basePrice', 'sheetQty', 'extraCost', 'profitMargin',
+                      'gluePrice', 'glueTimes'];
+    inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => updateCalculation());
+    });
+    rotateOptChk.addEventListener('change', () => updateCalculation());
+
+    // 初始化
+    updateCalculation();
+</script>
+</body>
+</html>
