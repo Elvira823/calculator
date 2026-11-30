@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>异形雕刻报价助手 v9 | 三种机器模式 + 预留计材料费 + 阶梯打样费</title>
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+        background: #f0f4f8;
+        margin: 0;
+        padding: 24px 20px;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .calculator-card {
+        background: white;
+        border-radius: 32px;
+        box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #1a3c34 0%, #2a6b52 100%);
+        color: white;
+        padding: 28px 32px;
+    }
+
+    .header h1 {
+        margin: 0 0 8px 0;
+        font-weight: 600;
+        font-size: 1.9rem;
+        letter-spacing: -0.3px;
+    }
+
+    .header p {
+        margin: 0;
+        opacity: 0.85;
+        font-size: 1rem;
+    }
+
+    .content {
+        padding: 32px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+    }
+
+    .input-section {
+        flex: 1.2;
+        min-width: 280px;
+    }
+
+    .output-section {
+        flex: 1;
+        min-width: 280px;
+        background: #fefbf6;
+        border-radius: 28px;
+        padding: 20px 24px;
+        box-shadow: inset 0 1px 3px #0001, 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .form-group label {
+        width: 150px;
+        font-weight: 600;
+        color: #1e2f2a;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        flex: 1;
+        min-width: 140px;
+        padding: 10px 14px;
+        border: 1px solid #cfdfd9;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        background: white;
+        transition: 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #2a6b52;
+        box-shadow: 0 0 0 3px rgba(42,107,82,0.2);
+    }
+
+    .inline-hint {
+        font-size: 0.75rem;
+        color: #6c7a76;
+        margin-left: 6px;
+    }
+
+    .fixed-value {
+        flex: 1;
+        min-width: 140px;
+        padding: 10px 14px;
+        border: 1px dashed #cfdfd9;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        background: #f4f7f5;
+        color: #2c4a3e;
+        font-weight: 600;
+    }
+
+    .row-double {
+        background: #f9fafc;
+        border-radius: 24px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+    }
+
+    .row-glue {
+        background: #fdf7ee;
+    }
+
+    .row-glue .sub-title {
+        color: #7a4b16;
+        border-left-color: #c58a3d;
+    }
+
+    .sub-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f4e3f;
+        border-left: 4px solid #2a6b52;
+        padding-left: 12px;
+        margin: 0 0 12px 0;
+    }
+
+    .mode-switch {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        min-width: 260px;
+        flex-wrap: wrap;
+    }
+    .mode-btn {
+        flex: 1;
+        min-width: 100px;
+        padding: 10px 12px;
+        border: 2px solid #cfdfd9;
+        border-radius: 20px;
+        background: white;
+        color: #5f7c72;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .mode-btn:hover {
+        border-color: #9dbdb1;
+    }
+    .mode-btn.active {
+        border-color: #2a6b52;
+        background: #e8f3ef;
+        color: #1e6b51;
+        box-shadow: 0 0 0 3px rgba(42,107,82,0.12);
+    }
+
+    .rule-hint {
+        font-size: 0.75rem;
+        color: #5f7c72;
+        background: #eef3f0;
+        border-radius: 14px;
+        padding: 8px 12px;
+        line-height: 1.6;
+        margin-top: 4px;
+    }
+
+    .glue-hint {
+        font-size: 0.75rem;
+        color: #7a4b16;
+        background: #f8ecdb;
+        border-radius: 14px;
+        padding: 8px 12px;
+        line-height: 1.6;
+        margin-top: 4px;
+    }
+
+    .badge-auto {
+        display: inline-block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #1e6b51;
+        background: #e2f2ea;
+        border-radius: 10px;
+        padding: 2px 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    .hr-light {
+        margin: 20px 0;
+        border: none;
+        height: 1px;
+        background: #e2e8e4;
+    }
+
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 12px 8px;
+        border-bottom: 1px solid #ecf3ef;
+        gap: 8px;
+    }
+
+    .stat-label {
+        font-weight: 500;
+        color: #2c4a3e;
+        font-size: 0.9rem;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #1f3d34;
+        letter-spacing: -0.2px;
+        text-align: right;
+    }
+
+    .stat-value small {
+        font-size: 0.75rem;
+        font-weight: normal;
+        color: #5f7c72;
+    }
+
+    .highlight {
+        background: #e8f3ef;
+        border-radius: 20px;
+        margin: 12px 0;
+        padding: 10px 12px;
+    }
+
+    .price-tag {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1e6b51;
+    }
+
+    .footnote {
+        font-size: 0.7rem;
+        color: #8d9e97;
+        text-align: center;
+        margin-top: 24px;
+        border-top: 1px solid #dfeae5;
+        padding-top: 16px;
+        line-height: 1.7;
+    }
+
+    .error-msg {
+        color: #c7362b;
+        background: #ffe9e7;
+        padding: 12px 16px;
+        border-radius: 28px;
+        font-size: 0.85rem;
+        margin-top: 16px;
+        line-height: 1.6;
+    }
+
+    /* 业务警告（线切割成本超材料1/2等） */
+    .warning-msg {
+        color: #8a5a1a;
+        background: #fff4e0;
+        padding: 12px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        margin-top: 12px;
+        border-left: 4px solid #d99b3d;
+        line-height: 1.6;
+        font-weight: 600;
+    }
+
+    .capacity-info {
+        font-size: 0.8rem;
+        background: #eef2f0;
+        padding: 10px 14px;
+        border-radius: 20px;
+        margin-top: 12px;
+        color: #2c4a3e;
+        line-height: 1.6;
+    }
+
+    .mode-info {
+        font-size: 0.8rem;
+        background: #fff4e0;
+        color: #8a5a1a;
+        border-radius: 18px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        line-height: 1.6;
+        font-weight: 600;
+        border-left: 3px solid #d99b3d;
+    }
+
+    .capacity-info .warn {
+        color: #b5651d;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .rotate-info {
+        font-size: 0.8rem;
+        background: #eef2f0;
+        padding: 8px 12px;
+        border-radius: 20px;
+        margin-top: 12px;
+    }
+
+    .formula-box {
+        background: #f4f9f6;
+        border-radius: 20px;
+        padding: 12px 16px;
+        margin-top: 20px;
+        font-size: 0.75rem;
+        font-family: 'Courier New', monospace;
+        color: #1f4e3f;
+        border-left: 3px solid #2a6b52;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.7;
+    }
+
+    .formula-box strong {
+        color: #1d6b4c;
+    }
+
+    .copy-area {
+        background: #eef3f0;
+        border-radius: 20px;
+        padding: 14px 16px;
+        margin-top: 20px;
+        border: 1px solid #cde0d8;
+    }
+    .copy-text {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1f4e3f;
+        background: white;
+        padding: 12px;
+        border-radius: 16px;
+        word-break: break-all;
+        white-space: pre-wrap;
+        font-family: monospace;
+        margin-bottom: 12px;
+        border: 1px solid #cfdfd9;
+        line-height: 1.7;
+    }
+    .copy-btn {
+        background: #2a6b52;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+        width: 100%;
+        text-align: center;
+    }
+    .copy-btn:active {
+        background: #1e4f3e;
+        transform: scale(0.97);
+    }
+    .copy-tip {
+        font-size: 0.7rem;
+        color: #5f7c72;
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .history-area {
+        background: #f6f9f7;
+        border-radius: 20px;
+        padding: 14px 16px;
+        margin-top: 12px;
+        border: 1px solid #dfeae5;
+    }
+    .history-title {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #5f7c72;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .history-list {
+        max-height: 240px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+    }
+    .history-item {
+        background: #ffffff;
+        border: 1px solid #e1ece7;
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        font-family: monospace;
+        color: #1f4e3f;
+        margin-bottom: 8px;
+        word-break: break-all;
+        white-space: pre-wrap;
+        line-height: 1.6;
+    }
+    .history-item:last-child {
+        margin-bottom: 0;
+    }
+    .clear-btn {
+        background: #c7362b;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+        width: 100%;
+        text-align: center;
+    }
+    .clear-btn:active {
+        background: #a52a20;
+        transform: scale(0.97);
+    }
+
+    @media (max-width: 780px) {
+        .content {
+            padding: 20px;
+        }
+        .form-group label {
+            width: 100%;
+        }
+        .form-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .form-control, .fixed-value {
+            width: 100%;
+        }
+        .stat-value {
+            font-size: 1rem;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="calculator-card">
+        <div class="header">
+            <h1>🪚 异形雕刻报价助手</h1>
+            <p>普通机 / 打样机 / 线切割 三模式 · 预留计材料费 · 阶梯打样费</p>
+        </div>
+        <div class="content">
+            <!-- 左侧输入区 -->
+            <div class="input-section">
+
+                <!-- 板材 -->
+                <div class="row-double">
+                    <div class="sub-title">📦 板材</div>
+                    <div class="form-group">
+                        <label>🧩 快速选择</label>
+                        <select id="materialPreset" class="form-control">
+                            <option value="38">38度 (3000×1000，基价1.1元)</option>
+                            <option value="45">45度 (2800×1000，基价1.25元)</option>
+                            <option value="60">60度 (2600×1000，基价1.9元)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 板材长度 (L)</label>
+                        <input type="number" id="sheetLength" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📐 板材宽度 (W)</label>
+                        <input type="number" id="sheetWidth" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 板材厚度 (T)</label>
+                        <input type="number" id="sheetThick" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>💵 基价</label>
+                        <input type="number" id="basePrice" class="form-control" step="0.001" placeholder="元/(㎡·mm)">
+                        <span class="inline-hint">每平方米每毫米厚度单价</span>
+                    </div>
+                </div>
+
+                <!-- 产品尺寸 -->
+                <div class="row-double">
+                    <div class="sub-title">🧩 产品尺寸</div>
+                    <div class="form-group">
+                        <label>📏 长度 (l)</label>
+                        <input type="number" id="partLength" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📐 宽度 (w)</label>
+                        <input type="number" id="partWidth" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📏 厚度 (t)</label>
+                        <input type="number" id="partThick" class="form-control" step="0.1" placeholder="mm">
+                        <span class="inline-hint">mm</span>
+                    </div>
+                    <div class="form-group">
+                        <label>💲 实算产品成本</label>
+                        <input type="number" id="actualCost" class="form-control" step="0.01" min="0" placeholder="元/个（可留空）">
+                        <span class="inline-hint">元/个</span>
+                    </div>
+                    <div class="rule-hint">此框填了数：报价 = <b>该实算成本 + 雕刻成本</b>，不再分摊材料、不计预留与粘贴金额；此框留空：仍按板材分摊流程正常计算。</div>
+                </div>
+
+                <!-- 排版参数 -->
+                <div class="row-double">
+                    <div class="sub-title">🔪 排版 / 预留参数</div>
+                    <div class="form-group">
+                        <label>📏 预留（长）</label>
+                        <input type="number" id="reserveL" class="form-control" step="0.1" value="0" placeholder="mm">
+                        <span class="inline-hint">mm（长度方向每个产品占位，计入材料费）</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📐 预留（宽）</label>
+                        <input type="number" id="reserveW" class="form-control" step="0.1" value="0" placeholder="mm">
+                        <span class="inline-hint">mm（宽度方向每个产品占位，计入材料费）</span>
+                    </div>
+                    <div class="form-group">
+                        <label>🔄 旋转优化</label>
+                        <div style="flex:1; display: flex; align-items: center;">
+                            <input type="checkbox" id="rotateOptim" style="width: 20px; height: 20px; margin-right: 8px;" checked>
+                            <span style="font-size: 0.85rem;">允许成品长宽互换 (提高出材率)</span>
+                        </div>
+                    </div>
+                    <div class="rule-hint">预留按「产品尺寸 + 预留」作为单个占位，长度与宽度方向分别填；<b>预留越大，单件材料成本越高</b>（预留额外面积直接计入材料费）。厚度方向不留预留，直接按 板材厚度 ÷ 产品厚度 算层数。</div>
+                </div>
+
+                <!-- 雕刻工艺参数（三种机器模式） -->
+                <div class="row-double">
+                    <div class="sub-title">⚙️ 雕刻工艺参数</div>
+
+                    <div class="form-group">
+                        <label>🖥️ 机器模式</label>
+                        <div class="mode-switch">
+                            <button type="button" class="mode-btn active" data-mode="normal">普通雕刻机</button>
+                            <button type="button" class="mode-btn" data-mode="sample">打样机</button>
+                            <button type="button" class="mode-btn" data-mode="linecut">线切割</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>⏱️ 单件雕刻时间</label>
+                        <input type="number" id="carveTime" class="form-control" step="0.1" placeholder="分钟">
+                        <span class="inline-hint">分钟/件</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>💰 刀头单价</label>
+                        <input type="number" id="headCost" class="form-control" step="0.01" value="0.25" placeholder="元/分钟">
+                        <span class="inline-hint" id="headCostHint">元/分钟（单个刀头）</span>
+                    </div>
+
+                    <div id="normalMachineParams">
+                        <div class="form-group">
+                            <label>📐 产品间距</label>
+                            <input type="number" id="productGap" class="form-control" step="1" value="10" placeholder="mm">
+                            <span class="inline-hint">mm（沿 2400mm 横排方向）</span>
+                        </div>
+                        <div class="form-group">
+                            <label>🖥️ 固定台面</label>
+                            <div class="fixed-value">2400 × 1200 mm（长 × 宽，横着排一行）</div>
+                        </div>
+                        <div class="form-group">
+                            <label>🔪 固定刀头</label>
+                            <div class="fixed-value">一行 6 个（无对边）</div>
+                        </div>
+                        <div class="rule-hint">
+                            🖥️ 普通雕刻机按 <b>2400mm 长边</b> 横着排一行，台面宽 1200mm，刀头固定为 <b>一行 6 个（无对边）</b>。<br>
+                            产品<b>窄边</b>沿 <b>2400mm 方向</b> 排布，一行能排几个就同时加工几个（最多 6 个）；产品<b>长边</b>须 ≤ 1200mm（台面宽度）。
+                        </div>
+                    </div>
+
+                    <div id="sampleMachineHint" class="rule-hint" style="display:none; background:#f8ecdb; color:#7a4b16; border-left:3px solid #c58a3d;">
+                        打样机模式：不考虑刀头数量与闲置分摊，单件雕刻成本 = 刀头单价 × 单件耗时（建议 0.75–0.9 元/分钟）。
+                    </div>
+
+                    <div id="linecutMachineHint" class="rule-hint" style="display:none; background:#e8f0f8; color:#1d4e7a; border-left:3px solid #4a7fb5;">
+                        🖪 <b>线切割模式</b>：一次只雕一件，仅一个刀头，无刀头分摊。单件雕刻成本 = 刀头单价 × 单件耗时（刀头单价通常 <b>2 元左右</b>）。<br>
+                        ⚠️ 正常情况下雕刻成本不应超过材料成本的 <b>1/2</b>，若超过系统会提示人工检查。
+                    </div>
+                </div>
+
+                <!-- 粘贴工艺 -->
+                <div class="row-double row-glue">
+                    <div class="sub-title">🧴 粘贴工艺</div>
+                    <div class="form-group">
+                        <label>💧 胶水单价</label>
+                        <input type="number" id="gluePrice" class="form-control" step="0.1" value="0" placeholder="元/㎡">
+                        <span class="inline-hint">元/㎡（不粘贴填 0）</span>
+                    </div>
+                    <div class="form-group">
+                        <label>🖌️ 刷胶次数</label>
+                        <input type="number" id="glueTimes" class="form-control" step="1" value="0" min="0" placeholder="次">
+                        <span class="inline-hint">次（刷几遍胶）</span>
+                    </div>
+                    <div class="glue-hint" id="glueAreaHint">刷胶面积 = (产品长 + 预留长) × (产品宽 + 预留宽)</div>
+                </div>
+
+                <!-- 报价规则 -->
+                <div class="row-double">
+                    <div class="sub-title">💰 报价 & 打样费</div>
+                    <div class="form-group">
+                        <label>🧾 客户名称</label>
+                        <input type="text" id="customerName" class="form-control" placeholder="手动输入客户名称">
+                        <span class="inline-hint">显示在报价第一行</span>
+                    </div>
+                    <div class="form-group">
+                        <label>📊 报价取整</label>
+                        <div style="flex:1; display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:0.9rem; font-weight:600; color:#1f4e3f;">自动保留 1 位小数</span>
+                            <span class="badge-auto">无需选择</span>
+                        </div>
+                    </div>
+                    <div class="rule-hint">打样费按公司阶梯规则自动计算，结果直接显示在报价文本中。</div>
+                </div>
+
+            </div>
+
+            <!-- 右侧结果区域 -->
+            <div class="output-section">
+                <div class="sub-title" style="margin-top: 0;">📊 成本分摊 & 报价结果</div>
+                <div id="modeInfo" class="mode-info" style="display: none;"></div>
+                <div id="resultArea">
+                    <div class="stat-item">
+                        <span class="stat-label">🧮 单张板材可切数量</span>
+                        <span class="stat-value" id="piecesPerSheet">-- <small>个/张</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔢 排样明细 (L×W×T)</span>
+                        <span class="stat-value" id="layoutDetail">-- × -- × --</span>
+                    </div>
+                    <div id="rotateInfo" class="rotate-info"></div>
+
+                    <div class="hr-light"></div>
+                    <div class="stat-item">
+                        <span class="stat-label">🪵 单张板材成本</span>
+                        <span class="stat-value" id="sheetCost">-- <small>元/张</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📦 单件材料成本</span>
+                        <span class="stat-value" id="materialCost">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔪 每件分摊刀头</span>
+                        <span class="stat-value" id="headShare">-- <small>个/件</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔪 单件雕刻成本</span>
+                        <span class="stat-value" id="carveCost">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🧴 单件粘贴成本</span>
+                        <span class="stat-value" id="glueCost">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item highlight">
+                        <span class="stat-label">💰 单件总成本</span>
+                        <span class="stat-value" id="unitCost">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">💎 报价单价</span>
+                        <span class="stat-value price-tag" id="quotePrice">-- <small>元/个</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🧾 打样费</span>
+                        <span class="stat-value" id="sampleFeeOut">-- <small>元</small></span>
+                    </div>
+
+                    <div class="hr-light"></div>
+                    <div class="stat-item">
+                        <span class="stat-label">🛠️ 一行可排 / 同时加工</span>
+                        <span class="stat-value" id="slotInfo">-- / --</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🏭 合计同时雕刻数</span>
+                        <span class="stat-value" id="simTotal">-- <small>个</small></span>
+                    </div>
+                    <div id="capacityInfo" class="capacity-info"></div>
+
+                    <!-- 业务警告（线切割成本超限等） -->
+                    <div id="warningMsg" class="warning-msg" style="display: none;"></div>
+
+                    <div class="formula-box" id="formulaDisplay"></div>
+
+                    <div class="copy-area" id="copyArea" style="display: none;">
+                        <div class="copy-text" id="quoteText"></div>
+                        <button class="copy-btn" id="copyBtn">📋 复制报价文本</button>
+                        <div class="copy-tip">点击复制后，可直接粘贴到微信聊天</div>
+                    </div>
+
+                    <div class="history-area" id="historyArea" style="display: none;">
+                        <div class="history-title">
+                            <span>📌 已复制内容（不含客户名称行）</span>
+                        </div>
+                        <div class="history-list" id="historyList"></div>
+                        <button class="clear-btn" id="clearBtn">🗑️ 清除文本</button>
+                    </div>
+
+                    <div id="errorMsg" class="error-msg" style="display: none;"></div>
+                </div>
+                <div class="footnote">
+                    ※ 单件材料成本 = 板材总成本 ÷ 可切数量 + 预留额外材料成本（预留越多，成本越高）<br>
+                    ※ 普通机：按 2400mm 长边横着排一行（台面宽 1200mm），一行 6 刀头（无对边）→ 同时加工数 = min(一行可排, 6)；单件雕刻成本 = 刀头单价 × 单件耗时 × (6 ÷ 同时加工数)<br>
+                    ※ 打样机 / 线切割：无刀头分摊，单件雕刻成本 = 刀头单价 × 单件耗时；线切割一次仅雕 1 件，单价通常 2 元左右，雕刻成本超过材料成本 1/2 时会提示人工检查<br>
+                    ※ 单件粘贴成本 = 胶水单价 × 刷胶面积 × 刷胶次数 &nbsp;|&nbsp; 报价单价自动保留 1 位小数；打样费按阶梯规则自动计算
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ============ 固定常量 ============ */
+    const TABLE_L = 2400;       // 台面排布长边 mm（固定，横着排一行）
+    const TABLE_W = 1200;       // 台面宽度 mm（固定）
+    const HEAD_COUNT = 6;       // 一行刀头数（固定，无对边）
+
+    // 各模式刀头单价建议默认值
+    const MODE_HEAD_COST_DEFAULTS = {
+        normal: 0.25,
+        sample: 0.8,
+        linecut: 2
+    };
+
+    /* ============ 元素引用 ============ */
+    const sheetLengthInp  = document.getElementById('sheetLength');
+    const sheetWidthInp   = document.getElementById('sheetWidth');
+    const sheetThickInp   = document.getElementById('sheetThick');
+    const basePriceInp    = document.getElementById('basePrice');
+    const materialPresetSel = document.getElementById('materialPreset');
+
+    const partLengthInp   = document.getElementById('partLength');
+    const partWidthInp    = document.getElementById('partWidth');
+    const partThickInp    = document.getElementById('partThick');
+    const actualCostInp   = document.getElementById('actualCost');
+
+    const reserveLInp     = document.getElementById('reserveL');
+    const reserveWInp     = document.getElementById('reserveW');
+    const rotateOptChk    = document.getElementById('rotateOptim');
+
+    const carveTimeInp    = document.getElementById('carveTime');
+    const headCostInp     = document.getElementById('headCost');
+    const productGapInp   = document.getElementById('productGap');
+
+    const normalMachineParams   = document.getElementById('normalMachineParams');
+    const sampleMachineHint     = document.getElementById('sampleMachineHint');
+    const linecutMachineHint    = document.getElementById('linecutMachineHint');
+    const headCostHintSpan      = document.getElementById('headCostHint');
+
+    const gluePriceInp    = document.getElementById('gluePrice');
+    const glueTimesInp    = document.getElementById('glueTimes');
+    const glueAreaHintDiv = document.getElementById('glueAreaHint');
+
+    const customerNameInp = document.getElementById('customerName');
+
+    const piecesPerSheetSpan = document.getElementById('piecesPerSheet');
+    const modeInfoDiv        = document.getElementById('modeInfo');
+    const layoutDetailSpan   = document.getElementById('layoutDetail');
+    const rotateInfoDiv      = document.getElementById('rotateInfo');
+    const sheetCostSpan      = document.getElementById('sheetCost');
+    const materialCostSpan   = document.getElementById('materialCost');
+    const headShareSpan      = document.getElementById('headShare');
+    const carveCostSpan      = document.getElementById('carveCost');
+    const glueCostSpan       = document.getElementById('glueCost');
+    const unitCostSpan       = document.getElementById('unitCost');
+    const quotePriceSpan     = document.getElementById('quotePrice');
+    const sampleFeeOutSpan   = document.getElementById('sampleFeeOut');
+    const slotInfoSpan       = document.getElementById('slotInfo');
+    const simTotalSpan       = document.getElementById('simTotal');
+    const capacityInfoDiv    = document.getElementById('capacityInfo');
+    const warningMsgDiv      = document.getElementById('warningMsg');
+    const formulaDisplayDiv  = document.getElementById('formulaDisplay');
+    const errorMsgDiv        = document.getElementById('errorMsg');
+
+    const copyAreaDiv  = document.getElementById('copyArea');
+    const quoteTextSpan = document.getElementById('quoteText');
+    const copyBtn      = document.getElementById('copyBtn');
+
+    /* ============ 机器模式状态 ============ */
+    let currentMachineMode = 'normal';
+
+    /* ============ 工具函数 ============ */
+    function getFloat(id, def = 0) {
+        const val = parseFloat(document.getElementById(id).value);
+        return isNaN(val) ? def : val;
+    }
+
+    function getStr(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function fmtDim(val) {
+        return val.toFixed(3).replace(/\.?0+$/, '');
+    }
+
+    function fmtMoney(val) {
+        return val.toFixed(3).replace(/\.?0+$/, '');
+    }
+
+    function roundQuote(val) {
+        return Math.round((val + Number.EPSILON) * 10) / 10;
+    }
+
+    /* ============ 排样核心 ============ */
+    function calcCountInDir(rawDim, partDim, reserve) {
+        if (rawDim <= 0 || partDim <= 0) return 0;
+        const denom = partDim + reserve;
+        if (denom <= 0) return 0;
+        const num = rawDim + reserve;
+        if (num < denom) return 0;
+        let count = Math.floor(num / denom);
+        while (count > 0 && (count * partDim + (count - 1) * reserve) > rawDim + 1e-6) count--;
+        return Math.max(0, count);
+    }
+
+    function calcThickLayers(rawThick, partThick) {
+        if (rawThick <= 0 || partThick <= 0) return 0;
+        let layers = Math.floor(rawThick / partThick + 1e-9);
+        while (layers > 0 && layers * partThick > rawThick + 1e-6) layers--;
+        return Math.max(0, layers);
+    }
+
+    function computeLayoutAndQtys(rawL, rawW, partL, partW, resL, resW, enableRotate) {
+        const nx1 = calcCountInDir(rawL, partL, resL);
+        const ny1 = calcCountInDir(rawW, partW, resW);
+        const total1 = nx1 * ny1;
+        let bestNx = nx1, bestNy = ny1, rotated = false;
+        let bestTotal = total1;
+        if (enableRotate && (Math.abs(partL - partW) > 1e-6 || Math.abs(resL - resW) > 1e-6)) {
+            const nx2 = calcCountInDir(rawL, partW, resW);
+            const ny2 = calcCountInDir(rawW, partL, resL);
+            const total2 = nx2 * ny2;
+            if (total2 > bestTotal) {
+                bestTotal = total2;
+                bestNx = nx2;
+                bestNy = ny2;
+                rotated = true;
+            }
+        }
+        return { nx: bestNx, ny: bestNy, totalPlane: bestNx * bestNy, rotated };
+    }
+
+    function calcSlotsInLine(lineLen, partDim, gap) {
+        if (partDim <= 0 || lineLen <= 0) return 0;
+        const denom = partDim + gap;
+        if (denom <= 0) return 0;
+        const num = lineLen + gap;
+        if (num < denom) return 0;
+        let n = Math.floor(num / denom);
+        while (n > 0 && (n * partDim + (n - 1) * gap) > lineLen + 1e-6) n--;
+        return Math.max(0, n);
+    }
+
+    /* ============ 打样费：固定阶梯规则 ============ */
+    function calcSampleFee(price) {
+        if (price <= 0) return 0;
+        if (price <= 10) return 100;
+        if (price <= 50) return 200;
+        if (price <= 100) return 300;
+        if (price <= 200) return 400;
+        return Math.ceil(price * 2);
+    }
+
+    /* ============ 刷胶面积提示 ============ */
+    function updateGlueHint() {
+        const l = getFloat('partLength', 0);
+        const w = getFloat('partWidth', 0);
+        const rl = getFloat('reserveL', 0);
+        const rw = getFloat('reserveW', 0);
+        if (l <= 0 || w <= 0) {
+            glueAreaHintDiv.innerText = '刷胶面积 = (产品长 + 预留长) × (产品宽 + 预留宽)';
+            return;
+        }
+        const areaMm2 = (l + rl) * (w + rw);
+        glueAreaHintDiv.innerText =
+            `刷胶面积 = (${fmtDim(l)} + ${fmtDim(rl)}) × (${fmtDim(w)} + ${fmtDim(rw)}) = ` +
+            `${areaMm2.toFixed(0)} mm² = ${(areaMm2 / 1_000_000).toFixed(4)} ㎡`;
+    }
+
+    /* ============ 报价文本 ============ */
+    function buildQuoteText(customer, materialName, partL, partW, partT, priceStr, feeStr, hasGlue) {
+        const name = customer ? customer : '客户名称';
+        const processText = hasGlue ? '雕刻+粘贴' : '雕刻';
+        const dimText = (partL > 0 && partW > 0 && partT > 0)
+            ? `${fmtDim(partL)}*${fmtDim(partW)}*${fmtDim(partT)}mm`
+            : '尺寸待定';
+        return `${name}含税报价：${materialName}\n` +
+               `${dimText}  ${priceStr}元/个 打样费${feeStr} ${processText}`;
+    }
+
+    /* ============ 复制内容保留区 ============ */
+    function appendHistory(fullText) {
+        const lines = fullText.split('\n');
+        const content = lines.slice(1).join('\n').trim();
+        if (!content) return;
+
+        const historyArea = document.getElementById('historyArea');
+        const historyList = document.getElementById('historyList');
+
+        historyArea.style.display = 'block';
+
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.textContent = content;
+        historyList.appendChild(item);
+        historyList.scrollTop = historyList.scrollHeight;
+    }
+
+    function setupClearButton() {
+        const btn = document.getElementById('clearBtn');
+        if (!btn || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => {
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('historyArea').style.display = 'none';
+        });
+    }
+
+    /* ============ 复制按钮 ============ */
+    function setupCopyButton() {
+        const btn = document.getElementById('copyBtn');
+        if (!btn || btn.dataset.bound === '1') return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+            const textToCopy = quoteTextSpan.innerText;
+            if (!textToCopy) return;
+            const done = () => {
+                btn.innerText = '✅ 已复制！';
+                setTimeout(() => { btn.innerText = '📋 复制报价文本'; }, 1500);
+                appendHistory(textToCopy);
+            };
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                done();
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = textToCopy;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
+            }
+        });
+    }
+
+    /* ============ 空状态 ============ */
+    function resetToEmpty() {
+        piecesPerSheetSpan.innerHTML = '-- <small>个/张</small>';
+        layoutDetailSpan.innerText = '-- × -- × --';
+        rotateInfoDiv.innerHTML = '';
+        sheetCostSpan.innerHTML = '-- <small>元/张</small>';
+        materialCostSpan.innerHTML = '-- <small>元/个</small>';
+        headShareSpan.innerHTML = '-- <small>个/件</small>';
+        carveCostSpan.innerHTML = '-- <small>元/个</small>';
+        glueCostSpan.innerHTML = '-- <small>元/个</small>';
+        unitCostSpan.innerHTML = '-- <small>元/个</small>';
+        quotePriceSpan.innerHTML = '-- <small>元/个</small>';
+        sampleFeeOutSpan.innerHTML = '-- <small>元</small>';
+        slotInfoSpan.innerText = '-- / --';
+        simTotalSpan.innerHTML = '-- <small>个</small>';
+        capacityInfoDiv.innerHTML = '';
+        warningMsgDiv.style.display = 'none';
+        warningMsgDiv.innerHTML = '';
+        formulaDisplayDiv.innerHTML = '';
+        copyAreaDiv.style.display = 'none';
+        errorMsgDiv.style.display = 'none';
+        errorMsgDiv.innerHTML = '';
+        modeInfoDiv.style.display = 'none';
+        modeInfoDiv.innerHTML = '';
+        updateGlueHint();
+    }
+
+    function showError(msg) {
+        errorMsgDiv.style.display = 'block';
+        errorMsgDiv.innerHTML = msg;
+        piecesPerSheetSpan.innerHTML = '-- <small>个/张</small>';
+        layoutDetailSpan.innerText = '-- × -- × --';
+        rotateInfoDiv.innerHTML = '';
+        sheetCostSpan.innerHTML = '-- <small>元/张</small>';
+        materialCostSpan.innerHTML = '-- <small>元/个</small>';
+        headShareSpan.innerHTML = '-- <small>个/件</small>';
+        carveCostSpan.innerHTML = '-- <small>元/个</small>';
+        glueCostSpan.innerHTML = '-- <small>元/个</small>';
+        unitCostSpan.innerHTML = '-- <small>元/个</small>';
+        quotePriceSpan.innerHTML = '-- <small>元/个</small>';
+        sampleFeeOutSpan.innerHTML = '-- <small>元</small>';
+        slotInfoSpan.innerText = '-- / --';
+        simTotalSpan.innerHTML = '-- <small>个</small>';
+        capacityInfoDiv.innerHTML = '';
+        warningMsgDiv.style.display = 'none';
+        warningMsgDiv.innerHTML = '';
+        formulaDisplayDiv.innerHTML = '参数错误，请检查输入值。';
+        copyAreaDiv.style.display = 'none';
+        modeInfoDiv.style.display = 'none';
+        modeInfoDiv.innerHTML = '';
+    }
+
+    /* ============ 材料预设 ============ */
+    const materialPresets = {
+        '38': { name: '38度', length: 3000, width: 1000, price: 1.1 },
+        '45': { name: '45度', length: 2800, width: 1000, price: 1.25 },
+        '60': { name: '60度', length: 2600, width: 1000, price: 1.9 }
+    };
+    let currentMaterialName = '38度';
+
+    function applyPreset(key) {
+        const preset = materialPresets[key];
+        if (!preset) return;
+        currentMaterialName = preset.name;
+        sheetLengthInp.value = preset.length;
+        sheetWidthInp.value = preset.width;
+        basePriceInp.value = preset.price;
+    }
+
+    /* ============ 机器模式切换 ============ */
+    function setupModeSwitch() {
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const newMode = btn.dataset.mode;
+
+                // 切换模式时，若当前刀头单价等于旧模式默认值（或为空），则更新为新模式默认值
+                if (newMode !== currentMachineMode) {
+                    const curVal = parseFloat(headCostInp.value);
+                    const oldDefault = MODE_HEAD_COST_DEFAULTS[currentMachineMode];
+                    if (isNaN(curVal) || Math.abs(curVal - oldDefault) < 1e-9) {
+                        headCostInp.value = MODE_HEAD_COST_DEFAULTS[newMode];
+                    }
+                }
+
+                currentMachineMode = newMode;
+
+                // 切换界面显示
+                if (currentMachineMode === 'normal') {
+                    normalMachineParams.style.display = 'block';
+                    sampleMachineHint.style.display = 'none';
+                    linecutMachineHint.style.display = 'none';
+                    headCostHintSpan.textContent = '元/分钟（单个刀头）';
+                } else if (currentMachineMode === 'sample') {
+                    normalMachineParams.style.display = 'none';
+                    sampleMachineHint.style.display = 'block';
+                    linecutMachineHint.style.display = 'none';
+                    headCostHintSpan.textContent = '元/分钟（打样机建议 0.75-0.9）';
+                } else {
+                    normalMachineParams.style.display = 'none';
+                    sampleMachineHint.style.display = 'none';
+                    linecutMachineHint.style.display = 'block';
+                    headCostHintSpan.textContent = '元/分钟（线切割通常 2 元左右）';
+                }
+                updateCalculation();
+            });
+        });
+    }
+
+    /* ============ 主计算 ============ */
+    function updateCalculation() {
+
+        updateGlueHint();
+
+        const actualRaw = actualCostInp.value.trim();
+        const actualFilled = actualRaw !== '' && !isNaN(parseFloat(actualRaw));
+        const actualCost = actualFilled ? parseFloat(actualRaw) : 0;
+
+        const dimsEmpty = ['partLength', 'partWidth', 'partThick']
+            .every(id => document.getElementById(id).value.trim() === '');
+        if (dimsEmpty && !actualFilled) { resetToEmpty(); return; }
+
+        const sheetL    = getFloat('sheetLength', 0);
+        const sheetW    = getFloat('sheetWidth', 0);
+        const sheetT    = getFloat('sheetThick', 0);
+        const basePrice = getFloat('basePrice', 0);
+
+        const partL = getFloat('partLength', 0);
+        const partW = getFloat('partWidth', 0);
+        const partT = getFloat('partThick', 0);
+
+        const resL = getFloat('reserveL', 0);
+        const resW = getFloat('reserveW', 0);
+        const rotateEnabled = rotateOptChk.checked;
+
+        const carveTime    = getFloat('carveTime', 0);
+        const headCost     = getFloat('headCost', 0.25);
+        const gap          = getFloat('productGap', 10);
+
+        const gluePrice = getFloat('gluePrice', 0);
+        const glueTimes = getFloat('glueTimes', 0);
+
+        const customerName = getStr('customerName');
+
+        errorMsgDiv.style.display = 'none';
+        errorMsgDiv.innerHTML = '';
+        warningMsgDiv.style.display = 'none';
+        warningMsgDiv.innerHTML = '';
+
+        const sheetOk = sheetL > 0 && sheetW > 0 && sheetT > 0;
+        const partOk  = partL > 0 && partW > 0 && partT > 0;
+
+        /* --- 通用校验 --- */
+        if (actualFilled && actualCost < 0) {
+            showError('实算产品成本不能为负数');
+            return;
+        }
+        if (!actualFilled && !sheetOk) {
+            showError('板材长 / 宽 / 厚度必须大于 0');
+            return;
+        }
+        if (!actualFilled && !partOk) {
+            showError('产品长 / 宽 / 厚度必须大于 0');
+            return;
+        }
+        if (resL < 0 || resW < 0) {
+            showError('预留（长/宽）不能为负数');
+            return;
+        }
+        if (basePrice < 0) {
+            showError('基价不能为负数');
+            return;
+        }
+        if (carveTime < 0) {
+            showError('单件雕刻时间不能为负数');
+            return;
+        }
+        if (headCost < 0) {
+            showError('刀头单价不能为负数');
+            return;
+        }
+        if (gluePrice < 0) {
+            showError('胶水单价不能为负数');
+            return;
+        }
+        if (glueTimes < 0) {
+            showError('刷胶次数不能为负数');
+            return;
+        }
+
+        /* --- 1. 板材排版（含预留） --- */
+        let nx = 0, ny = 0, nz = 0, piecesPerSheet = 0, rotated = false, layoutOk = false;
+        let areaSqm = 0, sheetCost = 0;
+
+        if (sheetOk && partOk) {
+            const layout = computeLayoutAndQtys(sheetL, sheetW, partL, partW, resL, resW, rotateEnabled);
+            nx = layout.nx;
+            ny = layout.ny;
+            rotated = layout.rotated;
+            nz = calcThickLayers(sheetT, partT);
+            piecesPerSheet = layout.totalPlane * nz;
+            layoutOk = piecesPerSheet > 0;
+            areaSqm = (sheetL * sheetW) / 1_000_000;
+            sheetCost = basePrice * areaSqm * sheetT;
+        }
+
+        if (!actualFilled && !layoutOk) {
+            const reason = (nx * ny === 0)
+                ? '板材长宽方向放不下该产品（含预留）'
+                : '板材厚度方向无法切出该产品';
+            showError(`⚠️ 单张板材无法切出完整产品！ ${reason}`);
+            return;
+        }
+
+        /* --- 2. 单件材料成本（含预留额外材料费） --- */
+        let materialCost = 0;
+        let baseMaterialCost = 0;
+        let reserveExtraAreaMm2 = 0;
+        let reserveExtraCost = 0;
+
+        if (actualFilled) {
+            materialCost = actualCost;
+        } else {
+            baseMaterialCost = sheetCost / piecesPerSheet;
+            reserveExtraAreaMm2 = (partL + resL) * (partW + resW) - partL * partW;
+            reserveExtraCost = reserveExtraAreaMm2 / 1_000_000 * sheetT * basePrice;
+            materialCost = baseMaterialCost + reserveExtraCost;
+        }
+
+        /* --- 3. 机器产能与雕刻成本 --- */
+        let capacityOk = false;
+        let slotsPerSide = 0;
+        let simPerSide = 0;
+        let idleHeads = 0, usageRate = 0;
+        let headsPerPiece = 1;
+        let carveCost = 0;
+        let maxDimForDisplay = 0;
+        let minDimForDisplay = 0;
+
+        if (currentMachineMode === 'normal') {
+            if (gap < 0) {
+                showError('产品间距不能为负数');
+                return;
+            }
+
+            if (partOk) {
+                const partMin = Math.min(partL, partW);
+                const partMax = Math.max(partL, partW);
+                maxDimForDisplay = partMax;
+                minDimForDisplay = partMin;
+
+                if (partMin > TABLE_L + 1e-6) {
+                    showError(`⚠️ 产品窄边 ${partMin} mm 超过台面排布长度 ${TABLE_L} mm，普通雕刻机放不下，请切换到「打样机」或「线切割」模式`);
+                    return;
+                }
+                if (partMax > TABLE_W + 1e-6) {
+                    showError(`⚠️ 产品长边 ${partMax} mm 超过台面宽度 ${TABLE_W} mm，普通雕刻机放不下，请切换到「打样机」或「线切割」模式`);
+                    return;
+                }
+
+                slotsPerSide = calcSlotsInLine(TABLE_L, partMin, gap);
+                if (slotsPerSide === 0) {
+                    showError(`⚠️ 台面 ${TABLE_L}mm 方向无法排布该产品（产品窄边 ${partMin}mm，间距 ${gap}mm）`);
+                    return;
+                }
+
+                capacityOk = true;
+                simPerSide = Math.min(slotsPerSide, HEAD_COUNT);
+                idleHeads = Math.max(0, HEAD_COUNT - simPerSide);
+                usageRate = HEAD_COUNT > 0 ? (simPerSide / HEAD_COUNT) * 100 : 0;
+                headsPerPiece = simPerSide > 0 ? HEAD_COUNT / simPerSide : 1;
+                carveCost = headCost * carveTime * headsPerPiece;
+            } else {
+                headsPerPiece = 1;
+                carveCost = headCost * carveTime;
+            }
+        } else {
+            /* 打样机 / 线切割：无刀头分摊，统一按时间计费 */
+            headsPerPiece = 1;
+            carveCost = headCost * carveTime;
+            capacityOk = false;
+        }
+
+        /* --- 4. 粘贴成本 --- */
+        const glueAreaMm2 = Math.max(0, (partL + resL) * (partW + resW));
+        const glueAreaSqm = glueAreaMm2 / 1_000_000;
+        const glueCostRaw = gluePrice * glueAreaSqm * glueTimes;
+        const glueCost = actualFilled ? 0 : glueCostRaw;
+        const hasGlue = !actualFilled && glueCostRaw > 0;
+
+        /* --- 5. 单件总成本 → 报价单价 --- */
+        const unitCost = materialCost + carveCost + glueCost;
+        const quotePrice = roundQuote(unitCost);
+        const priceStr = quotePrice.toFixed(1);
+
+        /* --- 6. 打样费 --- */
+        const sampleFeeVal = calcSampleFee(quotePrice);
+        const feeStr = fmtMoney(sampleFeeVal);
+
+        /* --- 7. 线切割成本超限警告 --- */
+        let warningText = '';
+        if (currentMachineMode === 'linecut' && materialCost > 0) {
+            const halfMat = materialCost * 0.5;
+            if (carveCost > halfMat + 1e-9) {
+                warningText = `⚠️ 线切割雕刻成本 ${carveCost.toFixed(3)} 元/个 已超过材料成本 ${materialCost.toFixed(3)} 元/个 的 1/2（${halfMat.toFixed(3)} 元），请人工检查确认刀头单价或雕刻时间是否正确。`;
+            }
+        }
+        if (warningText) {
+            warningMsgDiv.style.display = 'block';
+            warningMsgDiv.innerHTML = warningText;
+        } else {
+            warningMsgDiv.style.display = 'none';
+            warningMsgDiv.innerHTML = '';
+        }
+
+        /* --- 8. 更新 UI --- */
+        piecesPerSheetSpan.innerHTML = layoutOk
+            ? `${piecesPerSheet} <small>个/张</small>`
+            : '-- <small>个/张</small>';
+        layoutDetailSpan.innerText = layoutOk
+            ? ((rotated && rotateEnabled) ? `${nx} × ${ny} × ${nz} (旋转90°)` : `${nx} × ${ny} × ${nz}`)
+            : '-- × -- × --';
+
+        let rotateMsg;
+        if (actualFilled) {
+            rotateMsg = '💲 实算模式：材料成本取实算值，排样信息仅供参考';
+        } else if (!layoutOk) {
+            rotateMsg = '❄️ 旋转未启用';
+        } else {
+            rotateMsg = rotateEnabled
+                ? (rotated ? '🔄 旋转优化已生效 ✅' : '🔄 旋转优化开启，原方向最优')
+                : '❄️ 旋转未启用';
+            if (!rotateEnabled && (Math.abs(partL - partW) > 1e-6 || Math.abs(resL - resW) > 1e-6)) {
+                const { totalPlane: altPlane } = computeLayoutAndQtys(sheetL, sheetW, partL, partW, resL, resW, true);
+                const altTotal = altPlane * nz;
+                if (altTotal > piecesPerSheet) {
+                    rotateMsg += `<span style="display:block; margin-top:6px; color:#2c6b4e;">💡 开启旋转可每张多切 ${altTotal - piecesPerSheet} 个</span>`;
+                }
+            }
+        }
+        rotateInfoDiv.innerHTML = rotateMsg;
+
+        const modeParts = [];
+        if (actualFilled) modeParts.push('💲 实算产品成本已启用（不计材料分摊、预留与粘贴）');
+        if (currentMachineMode === 'sample') modeParts.push('🖨️ 打样机模式：无刀头分摊，按单件耗时计费');
+        if (currentMachineMode === 'linecut') modeParts.push('🖪 线切割模式：一次一件，无刀头分摊，按单件耗时计费');
+        if (modeParts.length > 0) {
+            modeInfoDiv.style.display = 'block';
+            modeInfoDiv.innerHTML = modeParts.join(' ｜ ');
+        } else {
+            modeInfoDiv.style.display = 'none';
+            modeInfoDiv.innerHTML = '';
+        }
+
+        sheetCostSpan.innerHTML = sheetOk
+            ? sheetCost.toFixed(3) + ' <small>元/张</small>'
+            : '-- <small>元/张</small>';
+        materialCostSpan.innerHTML = actualFilled
+            ? materialCost.toFixed(3) + ' <small>元/个 · 实算</small>'
+            : materialCost.toFixed(3) + ' <small>元/个</small>';
+
+        if (currentMachineMode === 'normal' && capacityOk) {
+            headShareSpan.innerHTML = headsPerPiece.toFixed(2).replace(/\.?0+$/, '') + ' <small>个/件</small>';
+        } else if (currentMachineMode === 'sample') {
+            headShareSpan.innerHTML = '1 <small>个/件（打样机）</small>';
+        } else if (currentMachineMode === 'linecut') {
+            headShareSpan.innerHTML = '1 <small>个/件（线切割）</small>';
+        } else {
+            headShareSpan.innerHTML = '1 <small>个/件</small>';
+        }
+
+        carveCostSpan.innerHTML = carveCost.toFixed(3) + ' <small>元/个</small>';
+        glueCostSpan.innerHTML = actualFilled
+            ? '— <small>实算模式不计</small>'
+            : glueCost.toFixed(3) + ' <small>元/个</small>';
+        unitCostSpan.innerHTML = unitCost.toFixed(3) + ' <small>元/个</small>';
+        quotePriceSpan.innerHTML = priceStr + ' <small>元/个</small>';
+        sampleFeeOutSpan.innerHTML = feeStr + ' <small>元</small>';
+
+        if (currentMachineMode === 'normal' && capacityOk) {
+            slotInfoSpan.innerHTML = `${slotsPerSide} / ${simPerSide} <small>个</small>`;
+            simTotalSpan.innerHTML = `${simPerSide} <small>个</small>`;
+
+            let capHtml = `产品窄边 <b>${minDimForDisplay}</b> mm → 沿台面长边 ${TABLE_L}mm 横着排一行，可排 <b>${slotsPerSide}</b> 个（间距 ${gap}mm）<br>`;
+            capHtml += `固定刀头 <b>${HEAD_COUNT}</b> 个 → 同时加工 <b>${simPerSide}</b> 个 · 刀头利用率 <b>${usageRate.toFixed(1)}%</b>`;
+            if (idleHeads > 0) {
+                capHtml += `<span class="warn">⚠️ 有 ${idleHeads} 个刀头闲置 → 每件按 ${HEAD_COUNT}÷${simPerSide} = <b>${headsPerPiece.toFixed(2).replace(/\.?0+$/, '')}</b> 个刀头计费，雕刻成本上浮 ${((headsPerPiece - 1) * 100).toFixed(1)}%</span>`;
+            } else {
+                capHtml += `<span style="color:#2c6b4e;">✅ 一行排满 ${HEAD_COUNT} 个，无刀头闲置</span>`;
+            }
+            capacityInfoDiv.innerHTML = capHtml;
+        } else if (currentMachineMode === 'normal') {
+            slotInfoSpan.innerText = '-- / --';
+            simTotalSpan.innerHTML = '-- <small>个</small>';
+            capacityInfoDiv.innerHTML = '⚙️ 未计算台面排布（产品长宽缺失），刀头分摊按 <b>1 个/件</b> 计。';
+        } else if (currentMachineMode === 'sample') {
+            slotInfoSpan.innerText = '-- / --';
+            simTotalSpan.innerHTML = '-- <small>个</small>';
+            capacityInfoDiv.innerHTML = '🖨️ <b>打样机模式</b>：不区分刀头数量与闲置分摊，单件雕刻成本 = 刀头单价 × 单件耗时。';
+        } else {
+            slotInfoSpan.innerText = '1 / 1';
+            simTotalSpan.innerHTML = '1 <small>个</small>';
+            capacityInfoDiv.innerHTML = '🖪 <b>线切割模式</b>：一次只雕一件，仅一个刀头，无刀头分摊。单件雕刻成本 = 刀头单价 × 单件耗时。';
+        }
+
+        /* --- 9. 公式展示 --- */
+        let fHtml;
+
+        if (actualFilled) {
+            let carveLines;
+            if (currentMachineMode === 'normal' && capacityOk) {
+                carveLines = `  固定刀头总数 = ${HEAD_COUNT} 个（一行，无对边）
+  一行同时加工 = ${simPerSide} 个（闲置 ${idleHeads} 个）
+  每件分摊刀头 = ${HEAD_COUNT} ÷ ${simPerSide} = ${headsPerPiece.toFixed(4)} 个/件
+  单件雕刻成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 × ${headsPerPiece.toFixed(4)} = ${carveCost.toFixed(4)} 元/个`;
+            } else if (currentMachineMode === 'sample') {
+                carveLines = `  打样机模式（无刀头分摊）
+  单件雕刻成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个`;
+            } else if (currentMachineMode === 'linecut') {
+                carveLines = `  线切割模式（一次一件，仅一个刀头，无分摊）
+  单件雕刻成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个
+  ${warningText ? '⚠️ 已触发成本超限检查，请人工确认。' : ''}`;
+            } else {
+                carveLines = `  每件分摊刀头 = 1 个/件（台面排布未计算）
+  单件雕刻成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个`;
+            }
+            const layoutLines = layoutOk
+                ? `
+<strong>📎 排样参考（不参与计价）</strong>
+  单张可切 = ${nx} × ${ny} × ${nz} = ${piecesPerSheet} 个；单张板材成本 ${sheetCost.toFixed(4)} 元
+`
+                : '';
+            fHtml = `
+<strong>📐 实算模式运算公式</strong>
+<strong>1️⃣ 实算产品成本</strong>
+  实算产品成本（手工填入）= ${actualCost.toFixed(4)} 元/个
+  说明：不再按板材分摊，也不计预留与粘贴金额
+<strong>2️⃣ 雕刻刀头成本</strong>
+${carveLines}
+<strong>3️⃣ 单件成本与报价</strong>
+  单件总成本 = 实算 ${actualCost.toFixed(4)} + 雕刻 ${carveCost.toFixed(4)} = ${unitCost.toFixed(4)} 元
+  报价单价（自动保留 1 位小数）= ${priceStr} 元/个
+  打样费（阶梯规则自动匹配）= ${feeStr} 元${layoutLines}`;
+        } else {
+            let carveSection, capSection;
+
+            if (currentMachineMode === 'normal' && capacityOk) {
+                capSection = `<strong>3️⃣ 台面产能 & 刀头分摊（普通雕刻机）</strong>
+  固定台面 = ${TABLE_L} × ${TABLE_W} mm（长 × 宽，横着排一行）
+  固定刀头 = ${HEAD_COUNT} 个（一行，无对边）
+  产品窄边 = min(${partL}, ${partW}) = ${minDimForDisplay} mm（沿台面长边 ${TABLE_L}mm 方向横排）
+  产品长边 = max(${partL}, ${partW}) = ${maxDimForDisplay} mm（须 ≤ 台面宽度 ${TABLE_W}mm）
+  一行可排 = floor((${TABLE_L} + ${gap}) ÷ (${minDimForDisplay} + ${gap})) = ${slotsPerSide} 个
+  同时加工 = min(一行可排, ${HEAD_COUNT}) = ${simPerSide} 个
+  刀头闲置 = ${HEAD_COUNT} - ${simPerSide} = ${idleHeads} 个
+  每件分摊刀头 = ${HEAD_COUNT} ÷ ${simPerSide} = ${headsPerPiece.toFixed(4)} 个/件（刀头利用率 ${usageRate.toFixed(1)}%）`;
+                carveSection = `<strong>4️⃣ 雕刻刀头成本（含闲置分摊）</strong>
+  理论刀头成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 = ${(headCost * carveTime).toFixed(4)} 元/件
+  单件雕刻成本 = ${(headCost * carveTime).toFixed(4)} × ${headsPerPiece.toFixed(4)} = ${carveCost.toFixed(4)} 元/个`;
+            } else if (currentMachineMode === 'sample') {
+                capSection = `<strong>3️⃣ 台面产能（打样机模式）</strong>
+  打样机不区分刀头数量与闲置分摊，按时间统一计费
+  产品窄边 = ${Math.min(partL, partW)} mm（打样机无台面排布限制）`;
+                carveSection = `<strong>4️⃣ 雕刻刀头成本（打样机）</strong>
+  单件雕刻成本 = 刀头单价 ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个`;
+            } else if (currentMachineMode === 'linecut') {
+                capSection = `<strong>3️⃣ 台面产能（线切割模式）</strong>
+  线切割一次只雕一件，仅一个刀头，无台面排布限制
+  产品窄边 = ${Math.min(partL, partW)} mm`;
+                carveSection = `<strong>4️⃣ 雕刻刀头成本（线切割）</strong>
+  单件雕刻成本 = 刀头单价 ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个
+  材料成本 1/2 = ${(materialCost * 0.5).toFixed(4)} 元/个 → ${warningText ? '⚠️ 雕刻成本已超过材料成本 1/2，请人工检查' : '✅ 雕刻成本未超过材料成本 1/2'}`;
+            } else {
+                capSection = `<strong>3️⃣ 台面产能</strong>
+  产品尺寸缺失，未计算台面排布，刀头分摊按 1 个/件`;
+                carveSection = `<strong>4️⃣ 雕刻刀头成本</strong>
+  单件雕刻成本 = ${headCost} 元/分钟 × ${carveTime} 分钟 = ${carveCost.toFixed(4)} 元/个`;
+            }
+
+            fHtml = `
+<strong>📐 完整运算公式</strong>
+<strong>1️⃣ 板材成本（含浪费）</strong>
+  板材面积 = ${sheetL} × ${sheetW} = ${(sheetL * sheetW).toFixed(0)} mm² = ${areaSqm.toFixed(6)} ㎡
+  单张板材成本 = 基价 ${basePrice} × 面积 ${areaSqm.toFixed(6)} × 厚度 ${sheetT} = ${sheetCost.toFixed(4)} 元/张
+<strong>2️⃣ 排版与可切数量（预留：长 ${fmtDim(resL)} / 宽 ${fmtDim(resW)} mm）</strong>
+  长方向数量 = floor((${sheetL} + ${fmtDim(resL)}) ÷ (${partL} + ${fmtDim(resL)})) = ${nx}
+  宽方向数量 = floor((${sheetW} + ${fmtDim(resW)}) ÷ (${partW} + ${fmtDim(resW)})) = ${ny}
+  厚度方向层数 = floor(${sheetT} ÷ ${partT}) = ${nz}（厚度向无预留）
+  单张可切 = ${nx} × ${ny} × ${nz} = ${piecesPerSheet} 个
+  → 基础材料成本 = 板材总成本 ${sheetCost.toFixed(4)} ÷ 可切数量 ${piecesPerSheet} = ${baseMaterialCost.toFixed(4)} 元/个（浪费已摊入）
+  → 预留额外面积 = (${partL} + ${fmtDim(resL)}) × (${partW} + ${fmtDim(resW)}) - ${partL} × ${partW} = ${reserveExtraAreaMm2.toFixed(0)} mm²
+  → 预留额外材料成本 = ${reserveExtraAreaMm2.toFixed(0)} / 1e6 × ${sheetT} × ${basePrice} = ${reserveExtraCost.toFixed(4)} 元/个
+  → 单件材料成本 = ${baseMaterialCost.toFixed(4)} + ${reserveExtraCost.toFixed(4)} = ${materialCost.toFixed(4)} 元/个（预留越多，成本越高）
+${capSection}
+${carveSection}
+<strong>5️⃣ 粘贴成本（按刷胶面积）</strong>
+  刷胶面积 = (${partL} + ${fmtDim(resL)}) × (${partW} + ${fmtDim(resW)}) = ${glueAreaMm2.toFixed(0)} mm² = ${glueAreaSqm.toFixed(6)} ㎡
+  单件粘贴成本 = 胶水单价 ${gluePrice} 元/㎡ × ${glueAreaSqm.toFixed(6)} ㎡ × ${glueTimes} 次 = ${glueCost.toFixed(4)} 元/个${hasGlue ? '' : '（未填胶水单价或次数，按 0 计）'}
+<strong>6️⃣ 单件成本与报价</strong>
+  单件总成本 = 材料 ${materialCost.toFixed(4)} + 雕刻 ${carveCost.toFixed(4)} + 粘贴 ${glueCost.toFixed(4)} = ${unitCost.toFixed(4)} 元
+  报价单价（自动保留 1 位小数）= ${priceStr} 元/个
+  打样费（阶梯规则自动匹配）= ${feeStr} 元
+`;
+        }
+        formulaDisplayDiv.innerHTML = fHtml;
+
+        /* --- 10. 报价文本 --- */
+        quoteTextSpan.innerText = buildQuoteText(
+            customerName, currentMaterialName, partL, partW, partT, priceStr, feeStr, hasGlue
+        );
+        copyAreaDiv.style.display = 'block';
+        setupCopyButton();
+        setupClearButton();
+    }
+
+    /* ============ 事件绑定 ============ */
+    materialPresetSel.addEventListener('change', () => {
+        applyPreset(materialPresetSel.value);
+        updateCalculation();
+    });
+
+    const inputIds = [
+        'sheetLength', 'sheetWidth', 'sheetThick', 'basePrice',
+        'partLength', 'partWidth', 'partThick', 'actualCost',
+        'reserveL', 'reserveW',
+        'carveTime', 'headCost', 'productGap',
+        'gluePrice', 'glueTimes',
+        'customerName'
+    ];
+    inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', updateCalculation);
+            el.addEventListener('change', updateCalculation);
+        }
+    });
+    rotateOptChk.addEventListener('change', updateCalculation);
+
+    /* ============ 回车切换下一个输入框 ============ */
+    const focusableSelector = 'input[type="number"], input[type="text"], select';
+    function getFocusableList() {
+        return Array.from(document.querySelectorAll(focusableSelector))
+            .filter(el => !el.disabled && el.offsetParent !== null);
+    }
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const el = document.activeElement;
+        if (!el || !el.matches(focusableSelector)) return;
+        e.preventDefault();
+        const list = getFocusableList();
+        const idx = list.indexOf(el);
+        if (idx === -1) return;
+        const next = list[idx + 1];
+        if (next) {
+            next.focus();
+            if (typeof next.select === 'function') {
+                try { next.select(); } catch (err) {}
+            }
+        } else {
+            el.blur();
+        }
+    });
+
+    /* ============ 初始化 ============ */
+    applyPreset('38');
+    setupModeSwitch();
+    updateGlueHint();
+    updateCalculation();
+    setupClearButton();
+</script>
+</body>
+</html>
